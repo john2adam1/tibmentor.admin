@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Source, Lesson } from '@/types';
+import { Source, Lesson, SourceType } from '@/types';
+import { remindSendNotification, getApiErrorMessage } from '@/lib/notifyReminder';
+import { toast } from 'sonner';
 import { sourceService } from '@/services/source.service';
 import { lessonService } from '@/services/lesson.service';
 import { uploadService } from '@/services/upload.service';
@@ -31,7 +33,7 @@ export default function SourcesPage() {
     lesson_id: '',
     name: { uz: '', ru: '', en: '' },
     url: { uz: '', ru: '', en: '' },
-    type: 'video' as 'video' | 'document' | 'test',
+    type: 'video' as SourceType,
     order_num: 1,
   });
 
@@ -60,7 +62,7 @@ export default function SourcesPage() {
     }
   };
 
-  const handleCreate = (type: 'video' | 'document' | 'test' = 'video') => {
+  const handleCreate = (type: SourceType = 'video') => {
     setEditingSource(null);
     setFormData({
       lesson_id: selectedLessonId || '',
@@ -101,7 +103,9 @@ export default function SourcesPage() {
   const handleFileUpload = async (file: File, language: 'uz' | 'ru' | 'en') => {
     try {
       setUploading(true);
-      const uploadResult = await uploadService.upload(file);
+      const uploadResult = formData.type === 'audio'
+        ? await uploadService.uploadS3(file)
+        : await uploadService.upload(file);
       setFormData((prev) => ({
         ...prev,
         url: {
@@ -164,9 +168,10 @@ export default function SourcesPage() {
 
       setIsModalOpen(false);
       loadData();
+      remindSendNotification();
     } catch (error) {
       console.error('Failed to save source:', error);
-      alert('Manbani saqlashda xatolik');
+      toast.error(getApiErrorMessage(error, 'Manbani saqlashda xatolik'));
     }
   };
 
@@ -189,10 +194,11 @@ export default function SourcesPage() {
       header: 'Tur',
       render: (item: Source) => (
         <span className={`px-2 py-1 rounded text-xs ${item.type === 'video' ? 'bg-blue-100 text-blue-800' :
+          item.type === 'audio' ? 'bg-orange-100 text-orange-800' :
           item.type === 'document' ? 'bg-green-100 text-green-800' :
             'bg-purple-100 text-purple-800'
           }`}>
-          {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+          {item.type === 'test' ? 'Eski PDF test' : item.type.charAt(0).toUpperCase() + item.type.slice(1)}
         </span>
       ),
     },
@@ -249,8 +255,9 @@ export default function SourcesPage() {
 
   const sourceTypeOptions = [
     { value: 'video', label: 'Video' },
+    { value: 'audio', label: 'Audio' },
     { value: 'document', label: 'Hujjat (PDF)' },
-    { value: 'test', label: 'Test (PDF)' },
+    { value: 'test', label: 'Eski PDF test (ilovada ko‘rinmaydi)' },
   ];
 
   return (
@@ -259,8 +266,8 @@ export default function SourcesPage() {
         <h1 className="text-3xl font-bold">Manbalar</h1>
         <div className="flex gap-2">
           <Button onClick={() => handleCreate('video')}>Video qo'shish</Button>
+          <Button onClick={() => handleCreate('audio')} variant="outline">Audio qo'shish</Button>
           <Button onClick={() => handleCreate('document')} variant="outline">Hujjat qo'shish</Button>
-          <Button onClick={() => handleCreate('test')} variant="secondary">Test qo'shish</Button>
         </div>
       </div>
 
@@ -309,7 +316,7 @@ export default function SourcesPage() {
             label="Tur"
             options={sourceTypeOptions}
             value={formData.type}
-            onChange={(e) => setFormData({ ...formData, type: e.target.value as 'video' | 'document' | 'test' })}
+            onChange={(e) => setFormData({ ...formData, type: e.target.value as SourceType })}
             required
           />
 
@@ -347,7 +354,7 @@ export default function SourcesPage() {
                       <input
                         type="file"
                         id={`file-upload-${lang}`}
-                        accept="application/pdf"
+                        accept={formData.type === 'audio' ? 'audio/*' : 'application/pdf'}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) {

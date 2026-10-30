@@ -2,18 +2,30 @@
 
 import React, { useEffect, useState } from 'react';
 import { Modal } from './Modal';
+import { Switch } from './switch';
+import { Badge } from './badge';
 import { userService } from '@/services/user.service';
 import { User } from '@/types';
 import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/notifyReminder';
 
 interface UserDetailsModalProps {
     isOpen: boolean;
     onClose: () => void;
     userId: string | null;
+    onUpdated?: () => void;
 }
 
-export function UserDetailsModal({ isOpen, onClose, userId }: UserDetailsModalProps) {
+function formatDateTime(value?: string | null) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDetailsModalProps) {
     const [loading, setLoading] = useState(false);
+    const [savingUstoz, setSavingUstoz] = useState(false);
     const [user, setUser] = useState<User & { image_url?: string; language?: string } | null>(null);
 
     useEffect(() => {
@@ -37,6 +49,28 @@ export function UserDetailsModal({ isOpen, onClose, userId }: UserDetailsModalPr
         }
     };
 
+    const handleUstozToggle = async (isUstoz: boolean) => {
+        if (!user) return;
+        const confirmed = confirm(
+            isUstoz
+                ? 'Ustoz unvonini berasizmi? Barcha kurslar doimiy ochiladi.'
+                : 'Ustoz unvonini olib tashlaysizmi?'
+        );
+        if (!confirmed) return;
+
+        try {
+            setSavingUstoz(true);
+            await userService.setUstoz(user.id, isUstoz);
+            setUser({ ...user, is_ustoz: isUstoz });
+            toast.success(isUstoz ? 'Ustoz unvoni berildi' : 'Ustoz unvoni olib tashlandi');
+            onUpdated?.();
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Ustoz unvonini o\'zgartirishda xatolik'));
+        } finally {
+            setSavingUstoz(false);
+        }
+    };
+
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Foydalanuvchi ma'lumotlari" maxWidth="max-w-md">
             <div className="space-y-6">
@@ -54,7 +88,10 @@ export function UserDetailsModal({ isOpen, onClose, userId }: UserDetailsModalPr
                             </div>
                         )}
                         <h3 className="text-xl font-bold text-slate-900">{user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Nomsiz foydalanuvchi'}</h3>
-                        <p className="text-sm text-slate-500 font-mono mt-1 mb-6">@{user.id}</p>
+                        <div className="flex items-center gap-2 mt-2 mb-6">
+                            {user.is_ustoz && <Badge variant="default">Ustoz</Badge>}
+                            {user.is_premium && <Badge variant="success">Premium</Badge>}
+                        </div>
 
                         <div className="w-full space-y-4">
                             <div className="flex items-center justify-between border-b pb-2">
@@ -68,6 +105,26 @@ export function UserDetailsModal({ isOpen, onClose, userId }: UserDetailsModalPr
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-slate-500 text-sm font-medium">Til:</span>
                                 <span className="text-slate-900 font-semibold">{user.language ? user.language.toUpperCase() : '-'}</span>
+                            </div>
+                            <div className="flex items-center justify-between border-b pb-2">
+                                <span className="text-slate-500 text-sm font-medium">Birinchi kirish:</span>
+                                <span className="text-slate-900 font-semibold">{formatDateTime(user.first_login_at || user.created_at)}</span>
+                            </div>
+                            <div className="flex items-center justify-between border-b pb-2">
+                                <span className="text-slate-500 text-sm font-medium">Oxirgi faollik:</span>
+                                <span className="text-slate-900 font-semibold">{user.last_seen_at ? formatDateTime(user.last_seen_at) : 'Hali kirmagan'}</span>
+                            </div>
+                            <div className="flex items-center justify-between border-b pb-2">
+                                <span className="text-slate-500 text-sm font-medium">Premium muddati:</span>
+                                <span className="text-slate-900 font-semibold">{user.is_premium ? formatDateTime(user.premium_until) : 'Yo‘q'}</span>
+                            </div>
+                            <div className="flex items-center justify-between border-b pb-2">
+                                <span className="text-slate-500 text-sm font-medium">Ustoz:</span>
+                                <Switch
+                                    checked={!!user.is_ustoz}
+                                    onCheckedChange={handleUstozToggle}
+                                    className={savingUstoz ? 'opacity-50 pointer-events-none' : ''}
+                                />
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-slate-500 text-sm font-medium">Yaratilgan vaqti:</span>

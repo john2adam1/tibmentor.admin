@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { SearchFilters } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
 import { toast } from 'sonner';
+import { remindSendNotification } from '@/lib/notifyReminder';
 
 export default function BannersPage() {
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -134,6 +135,7 @@ export default function BannersPage() {
       }
       setIsModalOpen(false);
       loadBanners();
+      remindSendNotification();
     } catch (error: any) {
       console.error('Failed to save banner:', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Bannerni saqlashda xatolik';

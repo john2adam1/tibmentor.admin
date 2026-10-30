@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Separator } from '@/components/ui/separator';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
+import { remindSendNotification } from '@/lib/notifyReminder';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -122,6 +123,7 @@ export default function CourseDetailPage() {
       }
       setIsModalOpen(false);
       loadData();
+      remindSendNotification();
     } catch (error) {
       console.error('Failed to save module:', error);
       alert('Modulni saqlashda xatolik');

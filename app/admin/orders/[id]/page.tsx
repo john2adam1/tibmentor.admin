@@ -5,6 +5,7 @@ import { orderService, Order } from '@/services/order.service';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
+import { getPremiumPackageLabel } from '@/lib/premiumPackages';
 
 export default function OrderDetailsPage() {
     const { id } = useParams();
@@ -85,26 +86,44 @@ export default function OrderDetailsPage() {
                     </div>
                 </div>
 
-                {/* Course Info */}
+                {/* Course / Premium Info */}
                 <div className="bg-white p-6 rounded-lg shadow-sm border">
                     <div className="flex items-center mb-4">
-                        <span className="text-xl mr-2">📚</span>
-                        <h2 className="text-lg font-semibold">Kurs ma'lumotlari</h2>
+                        <span className="text-xl mr-2">{order.order_type === 'premium' || !order.course_id ? '⭐' : '📚'}</span>
+                        <h2 className="text-lg font-semibold">
+                            {order.order_type === 'premium' || !order.course_id ? 'Premium obuna' : 'Kurs ma\'lumotlari'}
+                        </h2>
                     </div>
                     <div className="space-y-3">
-                        <div className="flex justify-between">
-                            <span className="text-gray-500">Kurs</span>
-                            <span className="font-medium">{order.course_name}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-gray-500">Tarif</span>
-                            <span className="font-medium">{order.tariff_name}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-gray-500">Davomiyligi</span>
-                            <span className="font-medium">{order.duration} oy</span>
-                        </div>
-
+                        {order.order_type === 'premium' || !order.course_id ? (
+                            <>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Turi</span>
+                                    <span className="font-medium">
+                                        {order.package ? `Premium: ${getPremiumPackageLabel(order.package)}` : 'Premium'}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Davomiyligi</span>
+                                    <span className="font-medium">{order.duration} oy</span>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Kurs</span>
+                                    <span className="font-medium">{order.course_name}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Tarif</span>
+                                    <span className="font-medium">{order.tariff_name}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Davomiyligi</span>
+                                    <span className="font-medium">{order.duration} oy</span>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
 

@@ -24,6 +24,8 @@ import { Separator } from '@/components/ui/separator';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
 import { toast } from 'sonner';
+import { getPremiumPackageLabel } from '@/lib/premiumPackages';
+import { remindSendNotification } from '@/lib/notifyReminder';
 
 export default function SubjectDetailPage() {
   const params = useParams();
@@ -214,6 +216,7 @@ export default function SubjectDetailPage() {
       }
       setIsModalOpen(false);
       loadData();
+      remindSendNotification();
     } catch (error: any) {
       console.error('Failed to save course:', error);
       const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Kursni saqlashda xatolik';
@@ -252,6 +255,13 @@ export default function SubjectDetailPage() {
           <h1 className="text-3xl font-bold tracking-tight">
             {subject.name.uz || subject.name.ru || subject.name.en}
           </h1>
+          <div className="mt-2">
+            {subject.package ? (
+              <Badge variant="success">{getPremiumPackageLabel(subject.package)}</Badge>
+            ) : (
+              <Badge variant="outline">Paketga kirmaydi</Badge>
+            )}
+          </div>
           <p className="text-muted-foreground mt-1">Ushbu fanga tegishli kurslarni boshqarish</p>
         </div>
         <Button onClick={handleCreate}>Kurs qo'shish</Button>

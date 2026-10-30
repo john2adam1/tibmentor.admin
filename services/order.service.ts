@@ -7,10 +7,12 @@ export interface Order {
     user_id: string;
     user_name: string;
     user_phone: string;
-    course_id: string;
-    course_name: string;
-    tariff_id: string;
-    tariff_name: string;
+    course_id: string | null;
+    course_name: string | null;
+    tariff_id: string | null;
+    tariff_name: string | null;
+    order_type?: 'course' | 'premium';
+    package?: string | null;
     amount: number;
     discount_amount: number;
     promocode: string;

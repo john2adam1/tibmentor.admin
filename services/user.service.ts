@@ -35,12 +35,17 @@ export const userService = {
     },
 
     getById: async (id: string): Promise<User> => {
-        const response = await api.get<User>(`user/${id}`);
-        return response.data;
+        const response = await api.get<any>(`user/${id}`);
+        const raw = response.data;
+        return raw.user || raw.data || raw;
     },
 
     delete: async (id: string): Promise<void> => {
         await api.delete(`user/${id}/delete`);
+    },
+
+    setUstoz: async (id: string, is_ustoz: boolean): Promise<void> => {
+        await api.put(`user/${id}/ustoz`, { is_ustoz });
     },
 
 

@@ -30,8 +30,9 @@ export const subjectService = {
     },
 
     getById: async (id: string): Promise<Subject> => {
-        const response = await api.get<Subject>(`${RESOURCE_URL}/${id}`);
-        return response.data;
+        const response = await api.get<any>(`${RESOURCE_URL}/${id}`);
+        const raw = response.data;
+        return raw.subject || raw.data || raw;
     },
 
     create: async (data: SubjectCreateBody): Promise<Subject> => {

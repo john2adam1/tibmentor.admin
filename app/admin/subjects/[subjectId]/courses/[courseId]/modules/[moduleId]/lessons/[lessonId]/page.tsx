@@ -2,14 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Subject, Course, Module, Lesson, Source } from '@/types';
+import { Subject, Course, Module, Lesson, Source, SourceType, Test } from '@/types';
 import { subjectService } from '@/services/subject.service';
 import { courseService } from '@/services/course.service';
 import { moduleService } from '@/services/module.service';
 import { lessonService } from '@/services/lesson.service';
 import { sourceService } from '@/services/source.service';
+import { testService } from '@/services/test.service';
 import { uploadService } from '@/services/upload.service';
+import { remindSendNotification, getApiErrorMessage } from '@/lib/notifyReminder';
+import { toast } from 'sonner';
+import { getMultilangValue } from '@/lib/utils/multilang';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +23,7 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { getMediaUrl } from '@/lib/mediaUtils';
 import { Separator } from '@/components/ui/separator';
-import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
-import { Pagination } from '@/components/ui/Pagination';
+import { SearchFilters } from '@/components/ui/SearchFilters';
 
 export default function LessonDetailPage() {
   const params = useParams();
@@ -36,8 +38,16 @@ export default function LessonDetailPage() {
   const [module, setModule] = useState<Module | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
+  const [tests, setTests] = useState<Test[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  const [editingTest, setEditingTest] = useState<Test | null>(null);
+  const [testForm, setTestForm] = useState({
+    title: { uz: '', ru: '', en: '' },
+    time_limit_sec: '' as string,
+    order_num: 1,
+  });
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -48,7 +58,7 @@ export default function LessonDetailPage() {
   const [formData, setFormData] = useState({
     lesson_id: lessonId,
     order_num: 1,
-    type: 'video', // 'video' | 'document' | 'test'
+    type: 'video' as SourceType,
     name: { uz: '', ru: '', en: '' },
     url: { uz: '', ru: '', en: '' },
     video_url: { uz: '', ru: '', en: '' },
@@ -83,6 +93,14 @@ export default function LessonDetailPage() {
       setLesson(lessonData);
       setSources(sourcesResponse.data);
       setTotalItems(sourcesResponse.total);
+
+      try {
+        const testsResponse = await testService.getAll(lessonId, 1, 100);
+        setTests(testsResponse.data || []);
+      } catch (testError) {
+        console.error('Failed to load tests:', testError);
+        setTests([]);
+      }
     } catch (error) {
       console.error('Failed to load data:', error);
     } finally {
@@ -90,7 +108,7 @@ export default function LessonDetailPage() {
     }
   };
 
-  const handleCreate = (type: 'video' | 'document' | 'test' = 'video') => {
+  const handleCreate = (type: SourceType = 'video') => {
     setEditingSource(null);
     setFormData({
       lesson_id: lessonId,
@@ -106,7 +124,9 @@ export default function LessonDetailPage() {
   const handleFileUpload = async (file: File, language: 'uz' | 'ru' | 'en', field: 'url' | 'video_url' = 'url') => {
     try {
       setUploading(true);
-      const uploadResult = await uploadService.upload(file);
+      const uploadResult = formData.type === 'audio' && field === 'url'
+        ? await uploadService.uploadS3(file)
+        : await uploadService.upload(file);
       setFormData((prev: any) => ({
         ...prev,
         [field]: {
@@ -157,19 +177,96 @@ export default function LessonDetailPage() {
       if (editingSource) {
         await sourceService.update(editingSource.id, {
           ...formData,
-          type: formData.type as 'video' | 'document' | 'test'
+          type: formData.type
         });
       } else {
         await sourceService.create({
           ...formData,
-          type: formData.type as 'video' | 'document' | 'test'
+          type: formData.type
         });
       }
       setIsModalOpen(false);
       loadData();
+      remindSendNotification();
     } catch (error) {
       console.error('Failed to save source:', error);
-      alert('Manbani saqlashda xatolik');
+      toast.error(getApiErrorMessage(error, 'Manbani saqlashda xatolik'));
+    }
+  };
+
+  const openTestModal = (test?: Test) => {
+    if (test) {
+      setEditingTest(test);
+      setTestForm({
+        title: test.title || { uz: '', ru: '', en: '' },
+        time_limit_sec: test.time_limit_sec != null ? String(test.time_limit_sec) : '',
+        order_num: test.order_num || tests.length + 1,
+      });
+    } else {
+      setEditingTest(null);
+      setTestForm({
+        title: { uz: '', ru: '', en: '' },
+        time_limit_sec: '',
+        order_num: tests.length + 1,
+      });
+    }
+    setIsTestModalOpen(true);
+  };
+
+  const handleDeleteTest = async (test: Test) => {
+    if (!confirm('Ushbu testni o\'chirishni xohlaysizmi?')) return;
+    try {
+      await testService.delete(test.id);
+      loadData();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Testni o\'chirishda xatolik'));
+    }
+  };
+
+  const handleSubmitTest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const titleUz = testForm.title.uz?.trim() || '';
+    const titleRu = testForm.title.ru?.trim() || '';
+    const titleEn = testForm.title.en?.trim() || '';
+    if (!titleUz || !titleRu || !titleEn) {
+      toast.error('Test nomini barcha tillarda to\'ldiring');
+      return;
+    }
+
+    const timeLimit = testForm.time_limit_sec.trim() === ''
+      ? null
+      : Number(testForm.time_limit_sec);
+
+    if (timeLimit !== null && (Number.isNaN(timeLimit) || timeLimit < 0)) {
+      toast.error('Vaqt chegarasi soniyalarda musbat son bo\'lishi kerak');
+      return;
+    }
+
+    const payload = {
+      title: { uz: titleUz, ru: titleRu, en: titleEn },
+      time_limit_sec: timeLimit,
+      order_num: testForm.order_num,
+    };
+
+    try {
+      if (editingTest) {
+        await testService.update(editingTest.id, payload);
+        setIsTestModalOpen(false);
+        loadData();
+      } else {
+        const created = await testService.create({
+          lesson_id: lessonId,
+          ...payload,
+        });
+        setIsTestModalOpen(false);
+        if (created.id) {
+          router.push(`/admin/subjects/${subjectId}/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/tests/${created.id}`);
+        } else {
+          loadData();
+        }
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Testni saqlashda xatolik'));
     }
   };
 
@@ -195,9 +292,20 @@ export default function LessonDetailPage() {
 
   const sourceTypeOptions = [
     { value: 'video', label: 'Video' },
+    { value: 'audio', label: 'Audio' },
     { value: 'document', label: 'Hujjat' },
-    { value: 'test', label: 'Test' },
+    { value: 'test', label: 'Eski PDF test (ilovada ko‘rinmaydi)' },
   ];
+
+  const sourceTypeLabel = (type: SourceType) => {
+    if (type === 'video') return 'Video';
+    if (type === 'audio') return 'Audio';
+    if (type === 'document') return 'Hujjat';
+    return 'Eski PDF test';
+  };
+
+  const testDetailPath = (testId: string) =>
+    `/admin/subjects/${subjectId}/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/tests/${testId}`;
 
   return (
     <div className="space-y-6">
@@ -214,12 +322,65 @@ export default function LessonDetailPage() {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => handleCreate('video')}>Video qo'shish</Button>
+          <Button onClick={() => handleCreate('audio')} variant="outline">Audio qo'shish</Button>
           <Button onClick={() => handleCreate('document')} variant="outline">Hujjat qo'shish</Button>
-          <Button onClick={() => handleCreate('test')} variant="secondary">Test qo'shish</Button>
+          <Button onClick={() => openTestModal()} variant="secondary">Test qo'shish</Button>
         </div>
       </div>
 
       <Separator />
+
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle>Testlar</CardTitle>
+              <CardDescription>
+                {tests.length === 0
+                  ? 'Ushbu darsda testlar mavjud emas'
+                  : `${tests.length} ta test ushbu darsda`}
+              </CardDescription>
+            </div>
+            <Button onClick={() => openTestModal()} size="sm">Test qo'shish</Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {tests.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Yangi testlar shu yerda yaratiladi. Eski PDF testlar pastdagi manbalarda qoladi.</p>
+          ) : (
+            <div className="space-y-2">
+              {tests
+                .slice()
+                .sort((a, b) => a.order_num - b.order_num)
+                .map((test) => (
+                  <Card key={test.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-4 flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold">{getMultilangValue(test.title)}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {test.question_count ?? test.questions?.length ?? 0} ta savol
+                          {' · '}
+                          {test.time_limit_sec ? `${test.time_limit_sec} soniya` : 'Vaqt cheklanmagan'}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        <Button size="sm" onClick={() => router.push(testDetailPath(test.id))}>
+                          Savollar
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => openTestModal(test)}>
+                          Tahrirlash
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleDeleteTest(test)}>
+                          O'chirish
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -237,7 +398,7 @@ export default function LessonDetailPage() {
             <SearchFilters
               configs={[
                 { key: 'name', label: 'Manba nomi', type: 'text', placeholder: 'Manba nomi bo\'yicha qidirish...' },
-                { key: 'type', label: 'Tur', type: 'select', options: [{ value: 'video', label: 'Video' }, { value: 'document', label: 'Hujjat' }, { value: 'test', label: 'Test' }] }
+                { key: 'type', label: 'Tur', type: 'select', options: [{ value: 'video', label: 'Video' }, { value: 'audio', label: 'Audio' }, { value: 'document', label: 'Hujjat' }, { value: 'test', label: 'Eski PDF test' }] }
               ]}
               onFilter={setActiveFilters}
             />
@@ -301,7 +462,7 @@ export default function LessonDetailPage() {
                               )}
                             </div>
                           </div>
-                          <Badge variant="outline">{source.type === 'video' ? 'Video' : source.type === 'document' ? 'Hujjat' : 'Test'}</Badge>
+                          <Badge variant="outline">{sourceTypeLabel(source.type)}</Badge>
                         </div>
                         <div className="flex gap-2">
                           <Button
@@ -350,7 +511,7 @@ export default function LessonDetailPage() {
           />
           <div className="space-y-4">
             <label className="text-sm font-medium">
-              {formData.type === 'video' ? 'YouTube URLlari' : 'URLlar yoki Fayl yuklash'}
+              {formData.type === 'video' ? 'YouTube URLlari' : formData.type === 'audio' ? 'Audio URL yoki fayl' : 'URLlar yoki Fayl yuklash'}
             </label>
             {(['uz', 'ru', 'en'] as const).map((lang) => (
               <div key={lang} className="space-y-2">
@@ -375,7 +536,7 @@ export default function LessonDetailPage() {
                       <input
                         type="file"
                         id={`file-upload-${lang}`}
-                        accept="application/pdf"
+                        accept={formData.type === 'audio' ? 'audio/*' : 'application/pdf'}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) {
@@ -451,7 +612,7 @@ export default function LessonDetailPage() {
             label="Tur"
             options={sourceTypeOptions}
             value={formData.type}
-            onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+            onChange={(e) => setFormData({ ...formData, type: e.target.value as SourceType })}
             required
           />
           <Input
@@ -463,6 +624,45 @@ export default function LessonDetailPage() {
           />
           <div className="flex gap-2 justify-end pt-4">
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              Bekor qilish
+            </Button>
+            <Button type="submit">Saqlash</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={isTestModalOpen}
+        onClose={() => setIsTestModalOpen(false)}
+        title={editingTest ? 'Testni tahrirlash' : 'Test yaratish'}
+      >
+        <form onSubmit={handleSubmitTest} className="space-y-4">
+          <MultilangInput
+            label="Nom"
+            value={testForm.title}
+            onChange={(title) => setTestForm({ ...testForm, title })}
+            required
+          />
+          <Input
+            label="Vaqt chegarasi (soniya)"
+            type="number"
+            min={0}
+            value={testForm.time_limit_sec}
+            onChange={(e) => setTestForm({ ...testForm, time_limit_sec: e.target.value })}
+            placeholder="Bo'sh qoldiring — cheklanmagan"
+          />
+          <Input
+            label="Tartib raqami"
+            type="number"
+            value={testForm.order_num}
+            onChange={(e) => setTestForm({ ...testForm, order_num: parseInt(e.target.value) || 1 })}
+            required
+          />
+          <p className="text-sm text-muted-foreground">
+            Yaratgandan so'ng savollarni qo'shishingiz yoki Excel'dan import qilishingiz mumkin.
+          </p>
+          <div className="flex gap-2 justify-end pt-4">
+            <Button type="button" variant="outline" onClick={() => setIsTestModalOpen(false)}>
               Bekor qilish
             </Button>
             <Button type="submit">Saqlash</Button>

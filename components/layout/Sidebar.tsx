@@ -11,7 +11,7 @@ const menuItems = [
   { path: '/admin/users', label: 'Foydalanuvchilar', icon: '👥' },
   { path: '/admin/users/rating', label: 'Reyting', icon: '🏆' },
   { path: '/admin/teachers', label: 'O\'qituvchilar', icon: '👨‍🏫' },
-  { path: '/admin/tariffs', label: 'Tariflar', icon: '💰' },
+  { path: '/admin/premium', label: 'Premium', icon: '⭐' },
   { path: '/admin/app-routes', label: 'Ilova Yo\'nalishlari', icon: '🗺️' },
   { path: '/admin/about', label: 'Biz haqimizda', icon: 'ℹ️' },
   { path: '/admin/contact', label: 'Aloqa', icon: '📞' },

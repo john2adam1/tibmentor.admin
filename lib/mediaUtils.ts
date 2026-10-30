@@ -2,11 +2,17 @@
  * Helper to get the full media URL.
  * Rules:
  * - If url starts with "http", return as is.
- * - If url starts with "/media", prepend base URL.
- * - Otherwise return as is (or handle as needed).
- * 
- * Base URL: https://prod.imedteam.uz
+ * - Otherwise prepend the API host from NEXT_PUBLIC_API_URL.
  */
+const getMediaBaseUrl = (): string => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://dev.imedteam.uz/web';
+    try {
+        return new URL(apiUrl).origin;
+    } catch {
+        return 'https://dev.imedteam.uz';
+    }
+};
+
 export const getMediaUrl = (path?: string | null): string => {
     if (!path) return '';
 
@@ -14,9 +20,7 @@ export const getMediaUrl = (path?: string | null): string => {
         return path;
     }
 
-    // Prepend base URL for any relative path
-    // Using production media domain observed in existing database entries
-    const baseUrl = 'https://prod.imedteam.uz';
+    const baseUrl = getMediaBaseUrl();
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     return `${baseUrl}${normalizedPath}`;
 };

@@ -2,11 +2,15 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Subject } from '@/types';
+import { PremiumPackage, Subject } from '@/types';
+import { Select } from '@/components/ui/Select';
+import { Badge } from '@/components/ui/badge';
+import { getPremiumPackageLabel, SUBJECT_PACKAGE_OPTIONS } from '@/lib/premiumPackages';
 import { subjectService } from '@/services/subject.service';
 import { uploadService } from '@/services/upload.service';
 import { getMediaUrl } from '@/lib/mediaUtils';
 import { toast } from 'sonner';
+import { remindSendNotification } from '@/lib/notifyReminder';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
@@ -29,10 +33,10 @@ export default function SubjectsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const limit = 10;
   const [formData, setFormData] = useState({
-
     image_url: '',
     order_num: 1,
     name: { uz: '', ru: '', en: '' },
+    package: '' as PremiumPackage | '',
   });
 
   useEffect(() => {
@@ -80,6 +84,7 @@ export default function SubjectsPage() {
       image_url: '',
       order_num: subjects.length + 1,
       name: { uz: '', ru: '', en: '' },
+      package: '',
     });
     setIsModalOpen(true);
   };
@@ -90,6 +95,7 @@ export default function SubjectsPage() {
       image_url: subject.image_url,
       order_num: subject.order_num,
       name: subject.name,
+      package: subject.package || '',
     });
     setIsModalOpen(true);
   };
@@ -112,13 +118,18 @@ export default function SubjectsPage() {
     e.preventDefault();
 
     try {
+      const payload = {
+        ...formData,
+        package: formData.package || '',
+      };
       if (editingSubject) {
-        await subjectService.update(editingSubject.id, formData);
+        await subjectService.update(editingSubject.id, payload);
       } else {
-        await subjectService.create(formData);
+        await subjectService.create(payload);
       }
       setIsModalOpen(false);
       loadSubjects();
+      remindSendNotification();
     } catch (error) {
       console.error('Failed to save subject:', error);
       alert('Fanni saqlashda xatolik');
@@ -178,6 +189,13 @@ export default function SubjectsPage() {
                       <CardDescription className="mt-1">
                         Tartib: {subject.order_num}
                       </CardDescription>
+                      <div className="mt-2">
+                        {subject.package ? (
+                          <Badge variant="success">{getPremiumPackageLabel(subject.package)}</Badge>
+                        ) : (
+                          <Badge variant="outline">Paketga kirmaydi</Badge>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </CardHeader>
@@ -256,6 +274,12 @@ export default function SubjectsPage() {
               </Button>
             </div>
           </div>
+          <Select
+            label="Premium paket"
+            options={SUBJECT_PACKAGE_OPTIONS}
+            value={formData.package}
+            onChange={(e) => setFormData({ ...formData, package: e.target.value as PremiumPackage | '' })}
+          />
           <Input
             label="Tartib raqami"
             type="number"

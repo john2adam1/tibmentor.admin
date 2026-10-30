@@ -111,11 +111,14 @@ export type BannerCreateBody = Omit<Banner, 'id' | 'created_at' | 'updated_at'>;
 export type BannerUpdateBody = Partial<BannerCreateBody>;
 
 // ─── SUBJECT ─────────────────────────────
+export type PremiumPackage = 'fundamental' | 'preclinical' | 'clinical';
+
 export interface Subject {
   id: ID;
   name: MultilangText;
   image_url: string; // Icon or image
   order_num: number;
+  package?: PremiumPackage | '';
   created_at: DateString;
   updated_at: DateString;
 }
@@ -140,13 +143,15 @@ export interface TeacherCreateBody extends Omit<Teacher, 'id' | 'created_at' | '
 export type TeacherUpdateBody = Partial<TeacherCreateBody>;
 
 // ─── SOURCE ──────────────────────────────
+export type SourceType = 'video' | 'audio' | 'document' | 'test';
+
 export interface Source {
   id: ID;
   lesson_id: ID;
   name: MultilangText;
   url: MultilangText; // Multilingual URL
   video_url?: MultilangText; // Server Video URL (for YouTube fallback)
-  type: 'video' | 'document' | 'test'; // Strict enums
+  type: SourceType;
   order_num: number;
   created_at: DateString;
   updated_at: DateString;
@@ -246,6 +251,68 @@ export interface Lesson {
 export type LessonCreateBody = Omit<Lesson, 'id' | 'created_at' | 'updated_at'>;
 export type LessonUpdateBody = Partial<LessonCreateBody>;
 
+// ─── TEST ────────────────────────────────
+export interface TestOption {
+  id?: ID;
+  text: string;
+  is_correct: boolean;
+}
+
+export interface TestQuestion {
+  id?: ID;
+  text: string;
+  image_url?: string;
+  order_num?: number;
+  options: TestOption[];
+}
+
+export interface Test {
+  id: ID;
+  lesson_id: ID;
+  title: MultilangText;
+  time_limit_sec: number | null;
+  order_num: number;
+  question_count?: number;
+  questions?: TestQuestion[];
+  created_at: DateString;
+  updated_at: DateString;
+}
+
+export interface TestCreateBody {
+  lesson_id: ID;
+  title: MultilangText;
+  time_limit_sec?: number | null;
+  order_num?: number;
+  questions?: TestQuestionCreateBody[];
+}
+
+export interface TestUpdateBody {
+  title?: MultilangText;
+  time_limit_sec?: number | null;
+  order_num?: number;
+}
+
+export interface TestQuestionCreateBody {
+  text: string;
+  image_url?: string;
+  options: TestOption[];
+}
+
+export type TestQuestionUpdateBody = TestQuestionCreateBody & {
+  order_num?: number;
+};
+
+export interface TestImportResult {
+  imported: number;
+}
+
+// ─── PREMIUM ─────────────────────────────
+export interface PremiumSettings {
+  package: PremiumPackage;
+  price: number;
+  duration_months: number;
+}
+
 // ─── USER (ADMIN VIEW) ───────────────────
 export interface User {
   id: ID;
@@ -258,6 +325,11 @@ export interface User {
   is_blocked: boolean;
   created_at: DateString;
   updated_at: DateString;
+  first_login_at?: DateString | null;
+  last_seen_at?: DateString | null;
+  is_premium?: boolean;
+  premium_until?: DateString | null;
+  is_ustoz?: boolean;
 }
 
 export interface UserProfile extends User {

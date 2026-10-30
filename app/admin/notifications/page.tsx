@@ -219,6 +219,9 @@ export default function NotificationsPage() {
         <h1 className="text-3xl font-bold">Xabarnomalar</h1>
         <Button onClick={handleCreate}>Xabarnoma yaratish</Button>
       </div>
+      <p className="text-sm text-muted-foreground mb-4">
+        Fan, kurs, modul, dars, manba yoki banner o‘zgarganda push avtomatik ketmaydi. Yangilash tugagach, xabarni shu yerda yuboring.
+      </p>
 
       <SearchFilters
         configs={[

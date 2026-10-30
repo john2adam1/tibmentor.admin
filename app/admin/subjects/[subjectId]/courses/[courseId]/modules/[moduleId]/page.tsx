@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { Separator } from '@/components/ui/separator';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
+import { remindSendNotification } from '@/lib/notifyReminder';
 
 export default function ModuleDetailPage() {
   const params = useParams();
@@ -155,6 +156,7 @@ export default function ModuleDetailPage() {
       }
       setIsModalOpen(false);
       loadLessons();
+      remindSendNotification();
     } catch (error) {
       console.error('Failed to save lesson:', error);
       alert('Darsni saqlashda xatolik: ' + (error as any)?.response?.data?.message || 'Noma\'lum xatolik');

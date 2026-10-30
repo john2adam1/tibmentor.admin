@@ -1,5 +1,6 @@
 'use client';
 
+import { Toaster } from 'sonner';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 
@@ -15,6 +16,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         <Header />
         <main className="flex-1 p-6 bg-muted/40">{children}</main>
       </div>
+      <Toaster position="top-right" richColors />
     </div>
   );
 }

@@ -7,9 +7,21 @@ import { courseService } from '@/services/course.service';
 import { tariffService } from '@/services/tariff.service';
 import { Table } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { UserCoursesModal } from '@/components/ui/UserCoursesModal';
+import { UserDetailsModal } from '@/components/ui/UserDetailsModal';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
+import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/notifyReminder';
+
+function formatDateTime(value?: string | null) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' });
+}
 
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -19,6 +31,7 @@ export default function UsersPage() {
   const [isUserCoursesModalOpen, setIsUserCoursesModalOpen] = useState(false);
   const [isGrantModalOpen, setIsGrantModalOpen] = useState(false);
   const [selectedUserForCourses, setSelectedUserForCourses] = useState<User | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -115,6 +128,24 @@ export default function UsersPage() {
     }
   };
 
+  const handleUstozToggle = async (user: User, isUstoz: boolean) => {
+    const name = user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'foydalanuvchi';
+    const confirmed = confirm(
+      isUstoz
+        ? `${name} ga "Ustoz" unvonini berasizmi? Barcha kurslar doimiy ochiladi.`
+        : `${name} dan "Ustoz" unvonini olib tashlaysizmi?`
+    );
+    if (!confirmed) return;
+
+    try {
+      await userService.setUstoz(user.id, isUstoz);
+      toast.success(isUstoz ? 'Ustoz unvoni berildi' : 'Ustoz unvoni olib tashlandi');
+      loadData();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Ustoz unvonini o\'zgartirishda xatolik'));
+    }
+  };
+
 
   const columns = [
     {
@@ -125,15 +156,48 @@ export default function UsersPage() {
     { key: 'phone_number', header: 'Telefon' },
     { key: 'email', header: 'Email' },
     {
-      key: 'created_at',
-      header: 'Yaratilgan vaqti',
-      render: (item: User) => new Date(item.created_at).toLocaleDateString(),
+      key: 'first_login_at',
+      header: 'Birinchi kirish',
+      render: (item: User) => formatDateTime(item.first_login_at || item.created_at),
+    },
+    {
+      key: 'last_seen_at',
+      header: 'Oxirgi faollik',
+      render: (item: User) => item.last_seen_at ? formatDateTime(item.last_seen_at) : 'Hali kirmagan',
+    },
+    {
+      key: 'premium',
+      header: 'Premium',
+      render: (item: User) => item.is_premium ? (
+        <div>
+          <Badge variant="success">Premium</Badge>
+          {item.premium_until && (
+            <div className="text-xs text-muted-foreground mt-1">{formatDateTime(item.premium_until)}</div>
+          )}
+        </div>
+      ) : (
+        <span className="text-muted-foreground">Yo‘q</span>
+      ),
+    },
+    {
+      key: 'is_ustoz',
+      header: 'Ustoz',
+      render: (item: User) => (
+        <Switch
+          checked={!!item.is_ustoz}
+          onCheckedChange={(checked) => handleUstozToggle(item, checked)}
+          label={item.is_ustoz ? 'Ha' : 'Yo‘q'}
+        />
+      ),
     },
     {
       key: 'actions',
       header: 'Amallar',
       render: (item: User) => (
         <div className="flex gap-2">
+          <Button onClick={() => setSelectedUserId(item.id)} variant="outline" size="sm">
+            Batafsil
+          </Button>
           <Button onClick={() => handleUserCoursesClick(item)} variant="outline" size="sm">
             Kurslar
           </Button>
@@ -196,6 +260,13 @@ export default function UsersPage() {
         allCourses={courses}
         allTariffs={tariffs}
         showGrantForm={true}
+      />
+
+      <UserDetailsModal
+        isOpen={!!selectedUserId}
+        onClose={() => setSelectedUserId(null)}
+        userId={selectedUserId}
+        onUpdated={loadData}
       />
     </div>
   );

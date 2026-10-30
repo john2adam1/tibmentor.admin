@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getPremiumPackageLabel } from '@/lib/premiumPackages';
 
 const STATUS_COLORS: Record<string, string> = {
     'PAID': 'bg-green-100 text-green-800',
@@ -175,7 +176,17 @@ export default function OrdersPage() {
                 </div>
             )
         },
-        { key: 'course_name', header: 'Kurs' },
+        {
+            key: 'course_name',
+            header: 'Kurs',
+            render: (order: Order) => (
+                order.order_type === 'premium' || !order.course_id
+                    ? <span className="font-medium text-amber-700">
+                        {order.package ? `Premium: ${getPremiumPackageLabel(order.package)}` : 'Premium'}
+                    </span>
+                    : <span>{order.course_name || '—'}</span>
+            )
+        },
         {
             key: 'amount',
             header: 'Summa',

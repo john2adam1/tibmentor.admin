@@ -3,7 +3,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import Cookies from 'js-cookie';
 
 // Helper to get base URL - prioritized: env var > default
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev.axadjonovsardorbek.uz/web';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev.imedteam.uz/web';
 
 const api = axios.create({
     baseURL: API_BASE_URL,

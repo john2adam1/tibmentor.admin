@@ -69,7 +69,6 @@ export default function DashboardPage() {
           <div>
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Kontent</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-              <StatCard label="Tariflar" value={stats.tariffs} helperText={getHelperText()} icon="💰" />
               <StatCard label="Fanlar" value={stats.subjects} helperText={getHelperText()} icon="📁" />
               <StatCard label="Kurslar" value={stats.courses} helperText={getHelperText()} icon="🎓" />
               <StatCard label="Modullar" value={stats.modules} helperText={getHelperText()} icon="📦" />

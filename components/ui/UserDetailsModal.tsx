@@ -83,11 +83,11 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                         {user.image_url ? (
                             <img src={user.image_url} alt={user.name || 'User'} className="w-24 h-24 rounded-full object-cover mb-4 shadow-sm" />
                         ) : (
-                            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-400 text-3xl font-bold mb-4 shadow-sm">
+                            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-background to-muted flex items-center justify-center text-muted-foreground text-3xl font-bold mb-4 shadow-sm">
                                 {(user.name || user.first_name || 'U').charAt(0)}
                             </div>
                         )}
-                        <h3 className="text-xl font-bold text-slate-900">{user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Nomsiz foydalanuvchi'}</h3>
+                        <h3 className="text-xl font-bold text-foreground">{user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Nomsiz foydalanuvchi'}</h3>
                         <div className="flex items-center gap-2 mt-2 mb-6">
                             {user.is_ustoz && <Badge variant="default">Ustoz</Badge>}
                             {user.is_premium && <Badge variant="success">Premium</Badge>}
@@ -95,31 +95,31 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
 
                         <div className="w-full space-y-4">
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Telefon:</span>
-                                <span className="text-slate-900 font-semibold">{user.phone_number || '-'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Telefon:</span>
+                                <span className="text-foreground font-semibold">{user.phone_number || '-'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Email:</span>
-                                <span className="text-slate-900 font-semibold">{user.email || '-'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Email:</span>
+                                <span className="text-foreground font-semibold">{user.email || '-'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Til:</span>
-                                <span className="text-slate-900 font-semibold">{user.language ? user.language.toUpperCase() : '-'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Til:</span>
+                                <span className="text-foreground font-semibold">{user.language ? user.language.toUpperCase() : '-'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Birinchi kirish:</span>
-                                <span className="text-slate-900 font-semibold">{formatDateTime(user.first_login_at || user.created_at)}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Birinchi kirish:</span>
+                                <span className="text-foreground font-semibold">{formatDateTime(user.first_login_at || user.created_at)}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Oxirgi faollik:</span>
-                                <span className="text-slate-900 font-semibold">{user.last_seen_at ? formatDateTime(user.last_seen_at) : 'Hali kirmagan'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Oxirgi faollik:</span>
+                                <span className="text-foreground font-semibold">{user.last_seen_at ? formatDateTime(user.last_seen_at) : 'Hali kirmagan'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Premium muddati:</span>
-                                <span className="text-slate-900 font-semibold">{user.is_premium ? formatDateTime(user.premium_until) : 'Yo‘q'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Premium muddati:</span>
+                                <span className="text-foreground font-semibold">{user.is_premium ? formatDateTime(user.premium_until) : 'Yo‘q'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Ustoz:</span>
+                                <span className="text-muted-foreground text-sm font-medium">Ustoz:</span>
                                 <Switch
                                     checked={!!user.is_ustoz}
                                     onCheckedChange={handleUstozToggle}
@@ -127,13 +127,13 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                                 />
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
-                                <span className="text-slate-500 text-sm font-medium">Yaratilgan vaqti:</span>
-                                <span className="text-slate-900 font-semibold">{user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</span>
+                                <span className="text-muted-foreground text-sm font-medium">Yaratilgan vaqti:</span>
+                                <span className="text-foreground font-semibold">{user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</span>
                             </div>
                         </div>
                     </div>
                 ) : (
-                    <div className="text-center p-8 text-slate-400">
+                    <div className="text-center p-8 text-muted-foreground">
                         Foydalanuvchi topilmadi
                     </div>
                 )}

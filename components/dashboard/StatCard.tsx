@@ -14,10 +14,10 @@ interface StatCardProps {
 export function StatCard({ label, value, helperText, icon, loading }: StatCardProps) {
     if (loading) {
         return (
-            <Card className="p-6 h-32 animate-pulse bg-gray-50 flex flex-col justify-between">
-                <div className="h-4 w-24 bg-gray-200 rounded"></div>
-                <div className="h-8 w-16 bg-gray-200 rounded mt-2"></div>
-                <div className="h-3 w-32 bg-gray-100 rounded mt-2"></div>
+            <Card className="p-6 h-32 animate-pulse bg-muted/50 flex flex-col justify-between">
+                <div className="h-4 w-24 bg-muted rounded"></div>
+                <div className="h-8 w-16 bg-muted rounded mt-2"></div>
+                <div className="h-3 w-32 bg-muted rounded mt-2"></div>
             </Card>
         );
     }

@@ -17,32 +17,32 @@ interface TableProps<T> {
 
 export function Table<T extends { id: string }>({ data, columns, onEdit, onDelete }: TableProps<T>) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full border-collapse border border-gray-300">
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      <table className="min-w-full text-sm">
         <thead>
-          <tr className="bg-gray-100">
+          <tr className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             {columns.map((column) => (
-              <th key={column.key} className="border border-gray-300 px-4 py-2 text-left">
+              <th key={column.key} className="px-4 py-3 text-left font-medium">
                 {column.header}
               </th>
             ))}
             {(onEdit || onDelete) && (
-              <th className="border border-gray-300 px-4 py-2 text-left">Actions</th>
+              <th className="px-4 py-3 text-left font-medium">Actions</th>
             )}
           </tr>
         </thead>
         <tbody>
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + (onEdit || onDelete ? 1 : 0)} className="border border-gray-300 px-4 py-8 text-center text-gray-500">
+              <td colSpan={columns.length + (onEdit || onDelete ? 1 : 0)} className="px-4 py-10 text-center text-muted-foreground">
                 No data available
               </td>
             </tr>
           ) : (
             data.map((item) => (
-              <tr key={item.id} className="hover:bg-gray-50">
+              <tr key={item.id} className="border-t transition-colors hover:bg-muted/40">
                 {columns.map((column) => (
-                  <td key={column.key} className="border border-gray-300 px-4 py-2">
+                  <td key={column.key} className="px-4 py-3">
                     {column.render ? column.render(item) : (() => {
                       const val = (item as any)[column.key];
                       if (typeof val === 'object' && val !== null && !React.isValidElement(val)) {
@@ -57,12 +57,12 @@ export function Table<T extends { id: string }>({ data, columns, onEdit, onDelet
                   </td>
                 ))}
                 {(onEdit || onDelete) && (
-                  <td className="border border-gray-300 px-4 py-2">
+                  <td className="px-4 py-3">
                     <div className="flex gap-2">
                       {onEdit && (
                         <button
                           onClick={() => onEdit(item)}
-                          className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                          className="px-3 py-1 text-xs font-medium bg-primary/15 text-primary rounded-md hover:bg-primary hover:text-primary-foreground transition-colors"
                         >
                           Edit
                         </button>
@@ -70,7 +70,7 @@ export function Table<T extends { id: string }>({ data, columns, onEdit, onDelet
                       {onDelete && (
                         <button
                           onClick={() => onDelete(item)}
-                          className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+                          className="px-3 py-1 text-xs font-medium bg-red-500/15 text-red-500 rounded-md hover:bg-red-500 hover:text-white transition-colors"
                         >
                           Delete
                         </button>

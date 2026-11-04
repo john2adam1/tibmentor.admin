@@ -106,7 +106,7 @@ export function CourseUsersModal({ isOpen, onClose, course }: CourseUsersModalPr
             render: (item: CourseUser) => (
                 <div>
                     <div className="font-medium">{item.user_name}</div>
-                    <div className="text-xs text-gray-500">{item.user_phone}</div>
+                    <div className="text-xs text-muted-foreground">{item.user_phone}</div>
                 </div>
             )
         },
@@ -126,7 +126,7 @@ export function CourseUsersModal({ isOpen, onClose, course }: CourseUsersModalPr
             render: (perm: CourseUser) => {
                 const isActive = new Date(perm.ended_at) > new Date();
                 return (
-                    <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-500'}`}>
                         {isActive ? 'Faol' : 'Tugagan'}
                     </span>
                 );
@@ -170,7 +170,7 @@ export function CourseUsersModal({ isOpen, onClose, course }: CourseUsersModalPr
                                 columns={columns}
                             />
                             {permissions.length === 0 && !loading && (
-                                <div className="text-center py-8 text-gray-500 text-sm">
+                                <div className="text-center py-8 text-muted-foreground text-sm">
                                     Bu kursga a'zo foydalanuvchilar yo'q
                                 </div>
                             )}

@@ -56,7 +56,7 @@ function DashboardFiltersComponent({ onFilter, initialValues }: DashboardFilters
     }, [type, day, handleSubmit]);
 
     return (
-        <form onSubmit={handleSubmit} className="bg-white p-4 rounded-lg shadow-sm border mb-6">
+        <form onSubmit={handleSubmit} className="bg-card p-4 rounded-lg shadow-sm border mb-6">
             <div className="flex flex-wrap items-end gap-4">
                 <div className="min-w-[150px]">
                     <Select

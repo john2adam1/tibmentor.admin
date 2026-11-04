@@ -14,11 +14,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getPremiumPackageLabel } from '@/lib/premiumPackages';
 
 const STATUS_COLORS: Record<string, string> = {
-    'PAID': 'bg-green-100 text-green-800',
-    'NEW': 'bg-blue-100 text-blue-800',
-    'CANCELLED': 'bg-red-100 text-red-800',
-    'RESERVED': 'bg-purple-100 text-purple-800',
-    'EXPIRED': 'bg-gray-100 text-gray-800'
+    'PAID': 'bg-emerald-500/15 text-emerald-500',
+    'NEW': 'bg-primary/15 text-blue-500',
+    'CANCELLED': 'bg-red-500/15 text-red-500',
+    'RESERVED': 'bg-purple-500/15 text-purple-400',
+    'EXPIRED': 'bg-muted text-foreground'
 };
 
 const STATUS_TEXT: Record<string, string> = {
@@ -172,7 +172,7 @@ export default function OrdersPage() {
             render: (order: Order) => (
                 <div>
                     <div className="font-medium">{order.user_name}</div>
-                    <div className="text-sm text-gray-500">{order.user_phone}</div>
+                    <div className="text-sm text-muted-foreground">{order.user_phone}</div>
                 </div>
             )
         },
@@ -181,7 +181,7 @@ export default function OrdersPage() {
             header: 'Kurs',
             render: (order: Order) => (
                 order.order_type === 'premium' || !order.course_id
-                    ? <span className="font-medium text-amber-700">
+                    ? <span className="font-medium text-amber-500">
                         {order.package ? `Premium: ${getPremiumPackageLabel(order.package)}` : 'Premium'}
                     </span>
                     : <span>{order.course_name || '—'}</span>
@@ -199,7 +199,7 @@ export default function OrdersPage() {
             header: 'Holati',
             render: (order: Order) => {
                 const statusKey = order.status.toUpperCase();
-                const colorClass = STATUS_COLORS[statusKey] || 'bg-gray-100 text-gray-800';
+                const colorClass = STATUS_COLORS[statusKey] || 'bg-muted text-foreground';
                 const statusText = STATUS_TEXT[statusKey] || order.status;
                 return (
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${colorClass}`}>
@@ -212,7 +212,7 @@ export default function OrdersPage() {
             key: 'payment_type',
             header: 'Usul',
             render: (order: Order) => (
-                <span className="capitalize font-medium text-gray-700">
+                <span className="capitalize font-medium text-foreground">
                     {order.payment_type === 'admin' ? 'Admin' : 'Click'}
                 </span>
             )
@@ -283,12 +283,12 @@ export default function OrdersPage() {
             </div>
 
             {activeTab === 'other' && (
-                <div className="mb-4 flex gap-2 items-center bg-gray-50 p-3 rounded-lg">
-                    <span className="text-sm font-medium text-gray-700">Holati:</span>
+                <div className="mb-4 flex gap-2 items-center bg-muted/50 p-3 rounded-lg">
+                    <span className="text-sm font-medium text-foreground">Holati:</span>
                     <select
                         value={otherStatus}
                         onChange={(e) => setOtherStatus(e.target.value)}
-                        className="px-3 py-1.5 border border-gray-300 rounded-md text-sm bg-white"
+                        className="px-3 py-1.5 border border-border rounded-md text-sm bg-card"
                     >
                         <option value="CANCELLED">Bekor qilingan</option>
                         <option value="RESERVED">Band qilingan</option>
@@ -298,7 +298,7 @@ export default function OrdersPage() {
             )}
 
             <div className="mb-6 flex flex-wrap gap-2 items-center">
-                <span className="text-sm font-medium text-gray-700 mr-2">Sana oralig'i:</span>
+                <span className="text-sm font-medium text-foreground mr-2">Sana oralig'i:</span>
                 <Button
                     variant={dateRangeType === 'day' ? 'default' : 'outline'}
                     size="sm"

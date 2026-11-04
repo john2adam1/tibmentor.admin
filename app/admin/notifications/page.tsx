@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Notification, Course, NotificationCreateBody } from '@/types';
 import { notificationService } from '@/services/notification.service';
 import { courseService } from '@/services/course.service';
@@ -34,6 +35,23 @@ export default function NotificationsPage() {
   useEffect(() => {
     loadData();
   }, [activeFilters, page]);
+
+  // /admin/notifications?new=1&course_id=... — dars sahifasidan kelganda yangi xabarnoma oynasini ochadi
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('new') === '1') {
+      const courseId = params.get('course_id') || '';
+      setEditingNotification(null);
+      setFormData({
+        course_id: courseId,
+        title: { uz: '', ru: '', en: '' },
+        message: { uz: '', ru: '', en: '' },
+        targetType: courseId ? 'selected' : 'all',
+      });
+      setIsModalOpen(true);
+      window.history.replaceState(null, '', '/admin/notifications');
+    }
+  }, []);
 
   useEffect(() => {
     setPage(1);
@@ -98,31 +116,33 @@ export default function NotificationsPage() {
 
     // Validation
     if (formData.targetType === 'selected' && (!formData.course_id || formData.course_id.trim() === '')) {
-      alert('Kursga oid xabarnoma uchun kursni tanlang');
+      toast.error('Kursga oid xabarnoma uchun kursni tanlang');
       return;
     }
 
-    // Validate multilanguage fields - ensure no empty strings
+    // Faqat UZ majburiy; RU/EN bo'sh qolsa UZ matni nusxalanadi
     const titleUz = formData.title.uz?.trim() || '';
-    const titleRu = formData.title.ru?.trim() || '';
-    const titleEn = formData.title.en?.trim() || '';
     const messageUz = formData.message.uz?.trim() || '';
-    const messageRu = formData.message.ru?.trim() || '';
-    const messageEn = formData.message.en?.trim() || '';
 
-    if (!titleUz || !titleRu || !titleEn) {
-      alert('Sarlavhani barcha tillarda to\'ldiring (UZ, RU, EN)');
+    if (!titleUz) {
+      toast.error("Sarlavhani kiriting (UZ)");
+      return;
+    }
+    if (!messageUz) {
+      toast.error("Xabar matnini kiriting (UZ)");
       return;
     }
 
-    if (!messageUz || !messageRu || !messageEn) {
-      alert('Xabarni barcha tillarda to\'ldiring (UZ, RU, EN)');
-      return;
-    }
-
-    // Clean the data
-    const cleanTitle = { uz: titleUz, ru: titleRu, en: titleEn };
-    const cleanMessage = { uz: messageUz, ru: messageRu, en: messageEn };
+    const cleanTitle = {
+      uz: titleUz,
+      ru: formData.title.ru?.trim() || titleUz,
+      en: formData.title.en?.trim() || titleUz,
+    };
+    const cleanMessage = {
+      uz: messageUz,
+      ru: formData.message.ru?.trim() || messageUz,
+      en: formData.message.en?.trim() || messageUz,
+    };
 
     try {
       // ... same logic
@@ -157,12 +177,13 @@ export default function NotificationsPage() {
         await notificationService.create(createPayload);
       }
 
+      toast.success('Xabarnoma saqlandi');
       setIsModalOpen(false);
       loadData();
     } catch (error: any) {
       console.error('Failed to save notification:', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Xabarnomani saqlashda xatolik';
-      alert(`Xatolik: ${errorMessage}`);
+      toast.error(`Xatolik: ${errorMessage}`);
     }
   };
 

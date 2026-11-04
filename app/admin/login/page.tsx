@@ -43,9 +43,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold mb-6 text-center">Admin Kirish</h1>
+    <div className="min-h-screen flex items-center justify-center bg-background bg-app-glow px-4">
+      <div className="bg-card/80 backdrop-blur border p-8 rounded-2xl shadow-2xl shadow-black/30 w-full max-w-md">
+        <div className="flex flex-col items-center mb-8"><img src="/logo.png" alt="TibMentor" className="w-16 h-16 rounded-2xl bg-white object-contain p-1 shadow-lg shadow-primary/30 mb-4" /><h1 className="text-2xl font-semibold tracking-tight">Admin kirish</h1><p className="text-sm text-muted-foreground mt-1">TibMentor boshqaruv paneli</p></div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             type="text"

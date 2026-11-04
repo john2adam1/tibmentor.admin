@@ -7,7 +7,7 @@ import { courseService } from '@/services/course.service';
 import { tariffService } from '@/services/tariff.service';
 import { Table } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
-import { Switch } from '@/components/ui/switch';
+import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/badge';
 import { UserCoursesModal } from '@/components/ui/UserCoursesModal';
 import { UserDetailsModal } from '@/components/ui/UserDetailsModal';
@@ -16,11 +16,35 @@ import { Pagination } from '@/components/ui/Pagination';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/notifyReminder';
 
+const TZ = 'Asia/Tashkent';
+
 function formatDateTime(value?: string | null) {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' });
+  return date.toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short', timeZone: TZ });
+}
+
+/** DD.MM.YYYY (Toshkent vaqti) */
+function formatDate(value?: string | null) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const parts = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TZ }).formatToParts(date);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+  return `${get('day')}.${get('month')}.${get('year')}`;
+}
+
+/** HH:MM, 24 soatlik (Toshkent vaqti) */
+function formatTime(value?: string | null) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).format(date);
+}
+
+function displayName(user: User) {
+  return user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Foydalanuvchi';
 }
 
 export default function UsersPage() {
@@ -35,6 +59,8 @@ export default function UsersPage() {
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
+  const [ustozTarget, setUstozTarget] = useState<{ user: User; grant: boolean } | null>(null);
+  const [ustozSaving, setUstozSaving] = useState(false);
   const limit = 10;
 
 
@@ -56,6 +82,9 @@ export default function UsersPage() {
       const isPhone = /^\+?[0-9\s\-]{5,}$/.test(searchVal);
 
       const backendFilters: any = { ...activeFilters };
+      delete backendFilters.title;
+      if (activeFilters.title === 'ustoz') backendFilters.is_ustoz = true;
+      if (activeFilters.title === 'regular') backendFilters.is_ustoz = false;
       if (searchVal) {
         if (isPhone) {
           backendFilters.phone_number = searchVal;
@@ -83,6 +112,10 @@ export default function UsersPage() {
           `${u.first_name || ''} ${u.last_name || ''} ${u.name || ''}`.toLowerCase().includes(lowerSearch)
         );
       }
+
+      // Unvon filtri: backend qo'llamasa ham to'g'ri ishlashi uchun lokal tekshiruv
+      if (activeFilters.title === 'ustoz') filteredUsers = filteredUsers.filter((u) => !!u.is_ustoz);
+      if (activeFilters.title === 'regular') filteredUsers = filteredUsers.filter((u) => !u.is_ustoz);
 
       setUsers(filteredUsers);
 
@@ -128,21 +161,19 @@ export default function UsersPage() {
     }
   };
 
-  const handleUstozToggle = async (user: User, isUstoz: boolean) => {
-    const name = user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'foydalanuvchi';
-    const confirmed = confirm(
-      isUstoz
-        ? `${name} ga "Ustoz" unvonini berasizmi? Barcha kurslar doimiy ochiladi.`
-        : `${name} dan "Ustoz" unvonini olib tashlaysizmi?`
-    );
-    if (!confirmed) return;
-
+  const confirmUstoz = async () => {
+    if (!ustozTarget) return;
+    const { user, grant } = ustozTarget;
     try {
-      await userService.setUstoz(user.id, isUstoz);
-      toast.success(isUstoz ? 'Ustoz unvoni berildi' : 'Ustoz unvoni olib tashlandi');
+      setUstozSaving(true);
+      await userService.setUstoz(user.id, grant);
+      toast.success(grant ? 'Ustoz unvoni berildi' : 'Ustoz unvoni olib tashlandi');
+      setUstozTarget(null);
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Ustoz unvonini o\'zgartirishda xatolik'));
+    } finally {
+      setUstozSaving(false);
     }
   };
 
@@ -156,14 +187,21 @@ export default function UsersPage() {
     { key: 'phone_number', header: 'Telefon' },
     { key: 'email', header: 'Email' },
     {
-      key: 'first_login_at',
-      header: 'Birinchi kirish',
-      render: (item: User) => formatDateTime(item.first_login_at || item.created_at),
+      key: 'last_seen_date',
+      header: 'Ilovaga kirgan sanasi',
+      render: (item: User) => (
+        <div>
+          <div>{formatDate(item.last_seen_at)}</div>
+          {item.first_login_at && (
+            <div className="text-xs text-muted-foreground">birinchi: {formatDate(item.first_login_at)}</div>
+          )}
+        </div>
+      ),
     },
     {
-      key: 'last_seen_at',
-      header: 'Oxirgi faollik',
-      render: (item: User) => item.last_seen_at ? formatDateTime(item.last_seen_at) : 'Hali kirmagan',
+      key: 'last_seen_time',
+      header: 'Oxirgi marta kirgan vaqti',
+      render: (item: User) => formatTime(item.last_seen_at),
     },
     {
       key: 'premium',
@@ -181,13 +219,11 @@ export default function UsersPage() {
     },
     {
       key: 'is_ustoz',
-      header: 'Ustoz',
-      render: (item: User) => (
-        <Switch
-          checked={!!item.is_ustoz}
-          onCheckedChange={(checked) => handleUstozToggle(item, checked)}
-          label={item.is_ustoz ? 'Ha' : 'Yo‘q'}
-        />
+      header: 'Unvon',
+      render: (item: User) => item.is_ustoz ? (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500">🎓 Ustoz</span>
+      ) : (
+        <span className="text-muted-foreground">—</span>
       ),
     },
     {
@@ -204,6 +240,14 @@ export default function UsersPage() {
           <Button onClick={() => handleGrantPermissionClick(item)} variant="default" size="sm">
             Ruxsat berish
           </Button>
+          <Button
+            onClick={() => setUstozTarget({ user: item, grant: !item.is_ustoz })}
+            variant={item.is_ustoz ? 'secondary' : 'outline'}
+            size="sm"
+            className={item.is_ustoz ? '' : 'border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 hover:text-amber-500'}
+          >
+            {item.is_ustoz ? 'Unvonni olib tashlash' : '🎓 Ustoz unvoni berish'}
+          </Button>
           <Button onClick={() => handleDelete(item)} variant="destructive" size="sm">
             O'chirish
           </Button>
@@ -215,6 +259,7 @@ export default function UsersPage() {
   const filterConfigs: FilterConfig[] = [
     { key: 'name', label: 'Ism', type: 'text', placeholder: 'Ism bo\'yicha qidirish...' },
     { key: 'search', label: 'Telefon yoki Email', type: 'text', placeholder: 'Telefon yoki Email...' },
+    { key: 'title', label: 'Unvon', type: 'select', options: [{ value: 'ustoz', label: 'Ustozlar' }, { value: 'regular', label: 'Oddiy' }] },
   ];
 
   if (loading && users.length === 0) {
@@ -268,6 +313,46 @@ export default function UsersPage() {
         userId={selectedUserId}
         onUpdated={loadData}
       />
+
+      <Modal
+        isOpen={!!ustozTarget}
+        onClose={() => setUstozTarget(null)}
+        title={ustozTarget ? (ustozTarget.grant ? `${displayName(ustozTarget.user)}'ga Ustoz unvoni berilsinmi?` : `${displayName(ustozTarget.user)}dan Ustoz unvoni olib tashlansinmi?`) : ''}
+        maxWidth="max-w-md"
+      >
+        {ustozTarget && (
+          <div className="space-y-4">
+            {ustozTarget.user.phone_number && (
+              <p className="text-sm text-muted-foreground">{ustozTarget.user.phone_number}</p>
+            )}
+            {ustozTarget.grant ? (
+              <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
+                <li>Ilovadagi <b>barcha kurslar</b> doimiy ochiladi (Premium'siz, muddatsiz)</li>
+                <li>Profilda «🎓 Ustoz» belgisi chiqadi</li>
+                <li>Unvonni istalgan vaqtda olib tashlash mumkin</li>
+              </ul>
+            ) : (
+              <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
+                <li>Doimiy kirish yopiladi va «Ustoz» belgisi yo'qoladi.</li>
+                <li>Faol Premium bo'lsa, u tugaguncha kirish davom etadi.</li>
+              </ul>
+            )}
+            <div className="flex gap-2 justify-end pt-2">
+              <Button variant="outline" onClick={() => setUstozTarget(null)}>Bekor qilish</Button>
+              <Button
+                onClick={confirmUstoz}
+                disabled={ustozSaving}
+                className={ustozTarget.grant ? 'bg-amber-500 text-black hover:bg-amber-400' : ''}
+              >
+                {ustozSaving ? 'Saqlanmoqda...' : ustozTarget.grant ? 'Unvon berish' : 'Olib tashlash'}
+              </Button>
+            </div>
+            {ustozTarget.grant && (
+              <p className="text-xs text-muted-foreground">Tasdiqlangach unvon darhol amal qiladi</p>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

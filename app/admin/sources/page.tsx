@@ -193,10 +193,10 @@ export default function SourcesPage() {
       key: 'type',
       header: 'Tur',
       render: (item: Source) => (
-        <span className={`px-2 py-1 rounded text-xs ${item.type === 'video' ? 'bg-blue-100 text-blue-800' :
-          item.type === 'audio' ? 'bg-orange-100 text-orange-800' :
-          item.type === 'document' ? 'bg-green-100 text-green-800' :
-            'bg-purple-100 text-purple-800'
+        <span className={`px-2 py-1 rounded text-xs ${item.type === 'video' ? 'bg-primary/15 text-blue-500' :
+          item.type === 'audio' ? 'bg-orange-500/15 text-orange-500' :
+          item.type === 'document' ? 'bg-emerald-500/15 text-emerald-500' :
+            'bg-purple-500/15 text-purple-400'
           }`}>
           {item.type === 'test' ? 'Eski PDF test' : item.type.charAt(0).toUpperCase() + item.type.slice(1)}
         </span>

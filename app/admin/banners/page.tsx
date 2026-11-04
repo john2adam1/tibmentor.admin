@@ -231,7 +231,7 @@ export default function BannersPage() {
             <label className="block text-sm font-medium mb-2">Rasm</label>
             <div className="flex flex-col gap-3">
               {(formData.image_url.uz || formData.image_url.ru || formData.image_url.en) && (
-                <div className="relative w-full h-40 rounded-md overflow-hidden border bg-gray-50">
+                <div className="relative w-full h-40 rounded-md overflow-hidden border bg-muted/50">
                   <img
                     src={getMediaUrl(formData.image_url.uz || formData.image_url.ru || formData.image_url.en)}
                     alt="Banner preview"

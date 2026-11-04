@@ -298,7 +298,7 @@ export default function PromocodesPage() {
                 };
 
                 return (
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm text-muted-foreground">
                         {formatDate(item.starts_at)} - {formatDate(item.ends_at)}
                     </div>
                 );
@@ -310,8 +310,8 @@ export default function PromocodesPage() {
             render: (item: PromoCode) => (
                 <span
                     className={`px-2 py-1 rounded-full text-xs ${item.is_active
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-emerald-500/15 text-emerald-500'
+                        : 'bg-red-500/15 text-red-500'
                         }`}
                 >
                     {item.is_active ? 'Faol' : 'Faol emas'}
@@ -398,7 +398,7 @@ export default function PromocodesPage() {
 
 
                     {formData.type === 'selected' && (
-                        <div className="space-y-2 border rounded-md p-3 bg-gray-50">
+                        <div className="space-y-2 border rounded-md p-3 bg-muted/50">
                             <div className="flex justify-between items-center">
                                 <label className="text-sm font-medium">Kurslarni tanlang ({formData.courses.length})</label>
                                 <Input

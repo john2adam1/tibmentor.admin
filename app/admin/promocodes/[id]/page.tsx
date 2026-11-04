@@ -174,7 +174,7 @@ export default function PromocodeDetailPage() {
                                     ? getMultilangValue(course.name)
                                     : (typeof courseItem === 'object' && courseItem.name ? getMultilangValue(courseItem.name) : 'Noma\'lum kurs');
                                 return (
-                                    <Badge key={id || i} variant="outline" className="bg-gray-50">
+                                    <Badge key={id || i} variant="outline" className="bg-muted/50">
                                         {displayName}
                                     </Badge>
                                 );

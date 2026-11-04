@@ -46,7 +46,7 @@ export function SearchFilters({ configs, onFilter, className = "" }: SearchFilte
         <div className={`flex flex-wrap gap-4 mb-6 items-end ${className}`}>
             {configs.map((config) => (
                 <div key={config.key} className="flex flex-col gap-1">
-                    <label className="text-sm font-medium text-gray-700">{config.label}</label>
+                    <label className="text-sm font-medium text-foreground">{config.label}</label>
                     {config.type === 'text' && (
                         <input
                             type="text"
@@ -54,14 +54,14 @@ export function SearchFilters({ configs, onFilter, className = "" }: SearchFilte
                             value={filters[config.key] || ''}
                             onChange={(e) => handleChange(config.key, e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                            className="px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px]"
+                            className="px-3 py-2 border border-input rounded-lg bg-background/60 focus:outline-none focus:ring-2 focus:ring-ring min-w-[200px]"
                         />
                     )}
                     {config.type === 'select' && (
                         <select
                             value={filters[config.key] || ''}
                             onChange={(e) => handleChange(config.key, e.target.value, true)}
-                            className="px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[150px]"
+                            className="px-3 py-2 border border-input rounded-lg bg-background/60 focus:outline-none focus:ring-2 focus:ring-ring min-w-[150px]"
                         >
                             <option value="">Barchasi</option>
                             {config.options?.map((opt) => (
@@ -78,7 +78,7 @@ export function SearchFilters({ configs, onFilter, className = "" }: SearchFilte
                                 const val = e.target.value === '' ? undefined : e.target.value === 'true';
                                 handleChange(config.key, val, true);
                             }}
-                            className="px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[100px]"
+                            className="px-3 py-2 border border-input rounded-lg bg-background/60 focus:outline-none focus:ring-2 focus:ring-ring min-w-[100px]"
                         >
                             <option value="">Barchasi</option>
                             <option value="true">Ha</option>
@@ -90,7 +90,7 @@ export function SearchFilters({ configs, onFilter, className = "" }: SearchFilte
                             type="date"
                             value={filters[config.key] || ''}
                             onChange={(e) => handleChange(config.key, e.target.value, true)}
-                            className="px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[150px]"
+                            className="px-3 py-2 border border-input rounded-lg bg-background/60 focus:outline-none focus:ring-2 focus:ring-ring min-w-[150px]"
                         />
                     )}
                 </div>

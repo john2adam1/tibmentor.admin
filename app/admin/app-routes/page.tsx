@@ -193,7 +193,7 @@ export default function AppConfigPage() {
                             placeholder="1.0.0"
                             required
                         />
-                        <div className="flex items-center justify-between p-3 border rounded-md bg-white">
+                        <div className="flex items-center justify-between p-3 border rounded-md bg-card">
                             <div className="space-y-0.5">
                                 <label className="text-sm font-medium">Kurslarni sotib olish</label>
                                 <p className="text-xs text-muted-foreground">

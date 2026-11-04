@@ -43,7 +43,7 @@ export default function RatingPage() {
     }, [activeTab, fetchRating]);
 
     return (
-        <div className="p-6 space-y-6 bg-slate-50/50 min-h-full">
+        <div className="p-6 space-y-6 bg-muted/50 min-h-full">
             <Breadcrumb
                 items={[
                     { label: 'Foydalanuvchilar', href: '/admin/users' },
@@ -53,8 +53,8 @@ export default function RatingPage() {
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-outfit">Foydalanuvchilar Reytingi</h1>
-                    <p className="text-slate-500">Platformadagi eng faol foydalanuvchilar ro'yxati</p>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground font-outfit">Foydalanuvchilar Reytingi</h1>
+                    <p className="text-muted-foreground">Platformadagi eng faol foydalanuvchilar ro'yxati</p>
                 </div>
 
                 <Tabs defaultValue="total" value={activeTab} onValueChange={(val) => setActiveTab(val as any)} className="w-full md:w-auto">
@@ -81,13 +81,13 @@ export default function RatingPage() {
                                         {data.me.rank}
                                     </div>
                                     <div>
-                                        <div className="text-lg font-bold text-slate-900">{data.me.name}</div>
-                                        <div className="text-sm text-slate-500 font-mono">ID: {data.me.user_id}</div>
+                                        <div className="text-lg font-bold text-foreground">{data.me.name}</div>
+                                        <div className="text-sm text-muted-foreground font-mono">ID: {data.me.user_id}</div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-8">
                                     <div className="text-center">
-                                        <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Vaqt</div>
+                                        <div className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Vaqt</div>
                                         <div className="text-2xl font-black text-primary">{formatSeconds(data.me.activity)}</div>
                                     </div>
                                 </div>
@@ -104,16 +104,16 @@ export default function RatingPage() {
                         {loading ? (
                             <div className="flex flex-col items-center justify-center h-80 gap-3">
                                 <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-                                <p className="text-slate-400 animate-pulse">Reyting ma'lumotlari yuklanmoqda...</p>
+                                <p className="text-muted-foreground animate-pulse">Reyting ma'lumotlari yuklanmoqda...</p>
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="border-b bg-slate-50/50">
-                                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-20">O'rin</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Foydalanuvchi</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider px-6 text-right">Vaqt</th>
+                                        <tr className="border-b bg-muted/50">
+                                            <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider w-20">O'rin</th>
+                                            <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">Foydalanuvchi</th>
+                                            <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider px-6 text-right">Vaqt</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -121,15 +121,15 @@ export default function RatingPage() {
                                             const isTop3 = item.rank <= 3;
                                             const rankStyles = {
                                                 1: 'bg-yellow-400 text-white shadow-yellow-200',
-                                                2: 'bg-slate-300 text-slate-800 shadow-slate-100',
+                                                2: 'bg-muted text-foreground shadow-slate-100',
                                                 3: 'bg-orange-400 text-white shadow-orange-200',
-                                            }[item.rank] || 'bg-slate-100 text-slate-600';
+                                            }[item.rank] || 'bg-muted text-muted-foreground';
 
                                             return (
                                                 <tr
                                                     key={item.user_id}
                                                     onClick={() => setSelectedUserId(item.user_id)}
-                                                    className={`border-b transition-colors cursor-pointer hover:bg-slate-50/80 ${item.is_me ? 'bg-primary/[0.03]' : ''}`}
+                                                    className={`border-b transition-colors cursor-pointer hover:bg-muted/60 ${item.is_me ? 'bg-primary/[0.03]' : ''}`}
                                                 >
                                                     <td className="px-6 py-4">
                                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${rankStyles}`}>
@@ -142,7 +142,7 @@ export default function RatingPage() {
                                                                 {item.image_url ? (
                                                                     <img src={item.image_url} alt={item.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm" />
                                                                 ) : (
-                                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-400 font-bold border ring-2 ring-white shadow-sm">
+                                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-background to-muted flex items-center justify-center text-muted-foreground font-bold border ring-2 ring-white shadow-sm">
                                                                         {item.name.charAt(0)}
                                                                     </div>
                                                                 )}
@@ -151,16 +151,16 @@ export default function RatingPage() {
                                                                 )}
                                                             </div>
                                                             <div>
-                                                                <div className="font-bold text-slate-900 flex items-center gap-2">
+                                                                <div className="font-bold text-foreground flex items-center gap-2">
                                                                     {item.name}
                                                                     {item.is_me && <Badge variant="outline" className="text-[10px] py-0 px-1 border-primary/30 text-primary">SIZ</Badge>}
                                                                 </div>
-                                                                <div className="text-[10px] text-slate-400 font-mono tracking-tighter">@{item.user_id}</div>
+                                                                <div className="text-[10px] text-muted-foreground font-mono tracking-tighter">@{item.user_id}</div>
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
-                                                        <div className={`font-black text-lg ${isTop3 ? 'text-slate-900' : 'text-slate-600'}`}>
+                                                        <div className={`font-black text-lg ${isTop3 ? 'text-foreground' : 'text-muted-foreground'}`}>
                                                             {formatSeconds(item.activity)}
                                                         </div>
                                                     </td>
@@ -172,7 +172,7 @@ export default function RatingPage() {
                                                 <td colSpan={3} className="px-6 py-20 text-center">
                                                     <div className="flex flex-col items-center gap-2">
                                                         <div className="text-4xl">📭</div>
-                                                        <div className="text-slate-500 font-medium">Hozircha reyting ma'lumotlari mavjud emas</div>
+                                                        <div className="text-muted-foreground font-medium">Hozircha reyting ma'lumotlari mavjud emas</div>
                                                     </div>
                                                 </td>
                                             </tr>

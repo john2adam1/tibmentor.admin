@@ -24,13 +24,33 @@ export function emptyPremiumSettings(): PremiumSettings[] {
     }));
 }
 
+/** Accepts: array, {data|settings|items: [...]}, or an object keyed by package name. */
+function extractList(raw: unknown): any[] {
+    if (Array.isArray(raw)) return raw;
+    const obj = raw as any;
+    if (!obj || typeof obj !== 'object') return [];
+    for (const key of ['data', 'settings', 'items', 'packages', 'result']) {
+        if (Array.isArray(obj[key])) return obj[key];
+        if (obj[key] && typeof obj[key] === 'object') {
+            const nested = extractList(obj[key]);
+            if (nested.length) return nested;
+        }
+    }
+    // keyed by package: { fundamental: {price,...}, ... }
+    const keyed = PREMIUM_PACKAGES
+        .filter((p) => obj[p.value] && typeof obj[p.value] === 'object')
+        .map((p) => ({ package: p.value, ...obj[p.value] }));
+    return keyed;
+}
+
 export function mergePremiumSettings(raw: unknown): PremiumSettings[] {
-    const list = Array.isArray(raw)
-        ? raw
-        : (raw as any)?.data || (raw as any)?.settings || [];
+    const list = extractList(raw);
+    if (list.length === 0 && typeof window !== 'undefined') {
+        console.warn('[premium] Unexpected GET premium/settings response format:', raw);
+    }
 
     return emptyPremiumSettings().map((fallback) => {
-        const found = (list as any[]).find((item) => item?.package === fallback.package);
+        const found = list.find((item) => (item?.package || item?.name || item?.key) === fallback.package);
         return {
             package: fallback.package,
             price: Number(found?.price ?? fallback.price),

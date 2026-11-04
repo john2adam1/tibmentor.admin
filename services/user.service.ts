@@ -11,13 +11,14 @@ import {
 
 export const userService = {
     // ADMIN Management
-    getAll: async (page = 1, limit = 10, filters?: { name?: string; phone_number?: string; email?: string; role?: string; is_blocked?: boolean }): Promise<PaginatedResponse<User>> => {
+    getAll: async (page = 1, limit = 10, filters?: { name?: string; phone_number?: string; email?: string; role?: string; is_blocked?: boolean; is_ustoz?: boolean }): Promise<PaginatedResponse<User>> => {
         const params: any = { page, limit };
         if (filters?.name) params.name = filters.name;
         if (filters?.phone_number) params.phone_number = filters.phone_number;
         if (filters?.email) params.email = filters.email;
         if (filters?.role) params.role = filters.role;
         if (filters?.is_blocked !== undefined) params.is_blocked = String(filters.is_blocked);
+        if (filters?.is_ustoz !== undefined) params.is_ustoz = String(filters.is_ustoz);
 
         const response = await api.get<any>('user', { params });
         const raw = response.data;

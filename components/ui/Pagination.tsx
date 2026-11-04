@@ -29,21 +29,21 @@ export function Pagination({ currentPage, totalItems, perPage, onPageChange }: P
             if (currentPage <= 4) {
                 // Show 1, 2, 3, 4, 5 ... Last
                 for (let i = 1; i <= 5; i++) pages.push(renderPageButton(i));
-                pages.push(<span key="ellipses1" className="px-2 text-gray-400">...</span>);
+                pages.push(<span key="ellipses1" className="px-2 text-muted-foreground">...</span>);
                 pages.push(renderPageButton(totalPages));
             } else if (currentPage >= totalPages - 3) {
                 // Show First ... n-4, n-3, n-2, n-1, n
                 pages.push(renderPageButton(1));
-                pages.push(<span key="ellipses1" className="px-2 text-gray-400">...</span>);
+                pages.push(<span key="ellipses1" className="px-2 text-muted-foreground">...</span>);
                 for (let i = totalPages - 4; i <= totalPages; i++) pages.push(renderPageButton(i));
             } else {
                 // Show First ... n-1, n, n+1 ... Last
                 pages.push(renderPageButton(1));
-                pages.push(<span key="ellipses1" className="px-2 text-gray-400">...</span>);
+                pages.push(<span key="ellipses1" className="px-2 text-muted-foreground">...</span>);
                 pages.push(renderPageButton(currentPage - 1));
                 pages.push(renderPageButton(currentPage));
                 pages.push(renderPageButton(currentPage + 1));
-                pages.push(<span key="ellipses2" className="px-2 text-gray-400">...</span>);
+                pages.push(<span key="ellipses2" className="px-2 text-muted-foreground">...</span>);
                 pages.push(renderPageButton(totalPages));
             }
         }
@@ -57,8 +57,8 @@ export function Pagination({ currentPage, totalItems, perPage, onPageChange }: P
             size="sm"
             onClick={() => onPageChange(page)}
             className={`w-9 h-9 p-0 rounded-full text-sm font-medium transition-colors ${page === currentPage
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-md'
-                    : 'text-gray-600 hover:bg-gray-100 border-transparent hover:border-gray-200'
+                    ? 'bg-primary hover:bg-primary/90 text-white border-primary shadow-md'
+                    : 'text-muted-foreground hover:bg-muted border-transparent hover:border-border'
                 }`}
         >
             {page}
@@ -69,18 +69,18 @@ export function Pagination({ currentPage, totalItems, perPage, onPageChange }: P
     const endItem = Math.min(currentPage * perPage, totalItems);
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-4 gap-4 border-t border-gray-100 mt-4">
-            <div className="text-sm text-gray-500 font-medium">
-                Jam {totalItems} tadan <span className="font-semibold text-gray-900">{startItem}</span> - <span className="font-semibold text-gray-900">{endItem}</span> ko'rsatilmoqda
+        <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-4 gap-4 border-t border-border mt-4">
+            <div className="text-sm text-muted-foreground font-medium">
+                Jam {totalItems} tadan <span className="font-semibold text-foreground">{startItem}</span> - <span className="font-semibold text-foreground">{endItem}</span> ko'rsatilmoqda
             </div>
 
-            <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-gray-100 shadow-sm">
+            <div className="flex items-center gap-1 bg-card p-1 rounded-full border border-border shadow-sm">
                 <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="w-9 h-9 p-0 rounded-full hover:bg-gray-100 disabled:opacity-30 text-gray-500"
+                    className="w-9 h-9 p-0 rounded-full hover:bg-muted disabled:opacity-30 text-muted-foreground"
                     aria-label="Previous page"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -97,7 +97,7 @@ export function Pagination({ currentPage, totalItems, perPage, onPageChange }: P
                     size="sm"
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="w-9 h-9 p-0 rounded-full hover:bg-gray-100 disabled:opacity-30 text-gray-500"
+                    className="w-9 h-9 p-0 rounded-full hover:bg-muted disabled:opacity-30 text-muted-foreground"
                     aria-label="Next page"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

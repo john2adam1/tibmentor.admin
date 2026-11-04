@@ -53,15 +53,15 @@ export default function OrderDetailsPage() {
 
             <div className="flex justify-between items-start mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Buyurtma #{order.id?.slice(0, 8) || id}</h1>
-                    <p className="text-gray-500 mt-1">Yaratilgan vaqti: {new Date(order.created_at).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' })}</p>
+                    <h1 className="text-3xl font-bold text-foreground">Buyurtma #{order.id?.slice(0, 8) || id}</h1>
+                    <p className="text-muted-foreground mt-1">Yaratilgan vaqti: {new Date(order.created_at).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' })}</p>
                 </div>
                 <span className={`px-4 py-2 rounded-full text-sm font-semibold capitalize 
-                        ${order.status.toUpperCase() === 'PAID' ? 'bg-green-100 text-green-800' :
-                        order.status.toUpperCase() === 'NEW' ? 'bg-blue-100 text-blue-800' :
-                            order.status.toUpperCase() === 'CANCELLED' ? 'bg-red-100 text-red-800' :
-                                order.status.toUpperCase() === 'RESERVED' ? 'bg-purple-100 text-purple-800' :
-                                    'bg-gray-100 text-gray-800'}`}>
+                        ${order.status.toUpperCase() === 'PAID' ? 'bg-emerald-500/15 text-emerald-500' :
+                        order.status.toUpperCase() === 'NEW' ? 'bg-primary/15 text-blue-500' :
+                            order.status.toUpperCase() === 'CANCELLED' ? 'bg-red-500/15 text-red-500' :
+                                order.status.toUpperCase() === 'RESERVED' ? 'bg-purple-500/15 text-purple-400' :
+                                    'bg-muted text-foreground'}`}>
                     {getStatusText(order.status)}
                 </span>
             </div>
@@ -69,25 +69,25 @@ export default function OrderDetailsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {/* User Info */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="bg-card p-6 rounded-lg shadow-sm border">
                     <div className="flex items-center mb-4">
                         <span className="text-xl mr-2">👤</span>
                         <h2 className="text-lg font-semibold">Mijoz ma'lumotlari</h2>
                     </div>
                     <div className="space-y-3">
                         <div className="flex justify-between">
-                            <span className="text-gray-500">Ism</span>
+                            <span className="text-muted-foreground">Ism</span>
                             <span className="font-medium">{order.user_name}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-gray-500">Telefon</span>
+                            <span className="text-muted-foreground">Telefon</span>
                             <span className="font-medium">{order.user_phone}</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Course / Premium Info */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="bg-card p-6 rounded-lg shadow-sm border">
                     <div className="flex items-center mb-4">
                         <span className="text-xl mr-2">{order.order_type === 'premium' || !order.course_id ? '⭐' : '📚'}</span>
                         <h2 className="text-lg font-semibold">
@@ -98,28 +98,28 @@ export default function OrderDetailsPage() {
                         {order.order_type === 'premium' || !order.course_id ? (
                             <>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Turi</span>
+                                    <span className="text-muted-foreground">Turi</span>
                                     <span className="font-medium">
                                         {order.package ? `Premium: ${getPremiumPackageLabel(order.package)}` : 'Premium'}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Davomiyligi</span>
+                                    <span className="text-muted-foreground">Davomiyligi</span>
                                     <span className="font-medium">{order.duration} oy</span>
                                 </div>
                             </>
                         ) : (
                             <>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Kurs</span>
+                                    <span className="text-muted-foreground">Kurs</span>
                                     <span className="font-medium">{order.course_name}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Tarif</span>
+                                    <span className="text-muted-foreground">Tarif</span>
                                     <span className="font-medium">{order.tariff_name}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Davomiyligi</span>
+                                    <span className="text-muted-foreground">Davomiyligi</span>
                                     <span className="font-medium">{order.duration} oy</span>
                                 </div>
                             </>
@@ -128,7 +128,7 @@ export default function OrderDetailsPage() {
                 </div>
 
                 {/* Payment Stats */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border md:col-span-2">
+                <div className="bg-card p-6 rounded-lg shadow-sm border md:col-span-2">
                     <div className="flex items-center mb-4">
                         <span className="text-xl mr-2">💳</span>
                         <h2 className="text-lg font-semibold">To'lov statistikasi</h2>
@@ -137,7 +137,7 @@ export default function OrderDetailsPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="space-y-3">
                             <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500">Boshlang'ich summa</span>
+                                <span className="text-muted-foreground">Boshlang'ich summa</span>
                                 <span className="font-medium">{new Intl.NumberFormat('uz-UZ').format(order.amount + order.discount_amount)} UZS</span>
                             </div>
                             <div className="flex justify-between border-b pb-2 text-red-500">
@@ -152,18 +152,18 @@ export default function OrderDetailsPage() {
 
                         <div className="space-y-3">
                             <div className="flex justify-between">
-                                <span className="text-gray-500">To'lov turi</span>
+                                <span className="text-muted-foreground">To'lov turi</span>
                                 <span className="font-medium capitalize">{order.payment_type}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-gray-500">Ishlatilgan promokod</span>
-                                <span className="font-medium font-mono bg-gray-100 px-2 rounded">
+                                <span className="text-muted-foreground">Ishlatilgan promokod</span>
+                                <span className="font-medium font-mono bg-muted px-2 rounded">
                                     {order.promocode || 'Yo\'q'}
                                 </span>
                             </div>
                             {order.paid_at && (
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">To'langan vaqti</span>
+                                    <span className="text-muted-foreground">To'langan vaqti</span>
                                     <span className="font-medium">
                                         {new Date(order.paid_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                     </span>
@@ -175,7 +175,7 @@ export default function OrderDetailsPage() {
 
                 {/* Admin Info (check_url, comment) */}
                 {(order.check_url || order.comment || order.is_free) && (
-                    <div className="bg-white p-6 rounded-lg shadow-sm border md:col-span-2">
+                    <div className="bg-card p-6 rounded-lg shadow-sm border md:col-span-2">
                         <div className="flex items-center mb-4">
                             <span className="text-xl mr-2">🛡️</span>
                             <h2 className="text-lg font-semibold">Admin ma'lumotlari</h2>
@@ -183,15 +183,15 @@ export default function OrderDetailsPage() {
                         <div className="space-y-3">
                             {order.is_free && (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-gray-500">To'lov holati</span>
-                                    <span className="ml-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700">
+                                    <span className="text-muted-foreground">To'lov holati</span>
+                                    <span className="ml-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/15 text-emerald-500">
                                         🎁 Bepul
                                     </span>
                                 </div>
                             )}
                             {order.check_url && (
                                 <div className="space-y-2">
-                                    <span className="text-gray-500 block">Chek rasmi</span>
+                                    <span className="text-muted-foreground block">Chek rasmi</span>
                                     <a
                                         href={order.check_url}
                                         target="_blank"
@@ -201,7 +201,7 @@ export default function OrderDetailsPage() {
                                         <img
                                             src={order.check_url}
                                             alt="Chek rasmi"
-                                            className="w-full max-h-80 object-contain rounded-lg border bg-gray-50 hover:opacity-90 transition-opacity cursor-pointer"
+                                            className="w-full max-h-80 object-contain rounded-lg border bg-muted/50 hover:opacity-90 transition-opacity cursor-pointer"
                                         />
                                         <span className="text-xs text-blue-500 hover:underline mt-1 block text-center">
                                             Kattalashtirish uchun bosing
@@ -211,7 +211,7 @@ export default function OrderDetailsPage() {
                             )}
                             {order.comment && (
                                 <div className="flex justify-between">
-                                    <span className="text-gray-500">Izoh</span>
+                                    <span className="text-muted-foreground">Izoh</span>
                                     <span className="font-medium text-right max-w-xs">{order.comment}</span>
                                 </div>
                             )}

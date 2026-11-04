@@ -239,7 +239,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
             header: 'Kurs',
             render: (row: CoursePermission) => {
                 const course = row.course || allCourses.find(c => c.id === row.course_id);
-                return course ? getMultilangValue(course.name) : <span className="text-gray-400">Noma'lum kurs</span>;
+                return course ? getMultilangValue(course.name) : <span className="text-muted-foreground">Noma'lum kurs</span>;
             }
         },
         {
@@ -247,7 +247,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
             header: 'Tarif',
             render: (row: CoursePermission) => {
                 const tariff = row.tariff || allTariffs.find(t => t.id === row.tariff_id);
-                return tariff ? getMultilangValue(tariff.name) : <span className="text-gray-400">Noma'lum tarif</span>;
+                return tariff ? getMultilangValue(tariff.name) : <span className="text-muted-foreground">Noma'lum tarif</span>;
             }
         },
         {
@@ -266,7 +266,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
             render: (row: CoursePermission) => {
                 const isActive = new Date(row.ended_at) > new Date();
                 return (
-                    <span className={`px-2 py-1 rounded text-xs ${isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                    <span className={`px-2 py-1 rounded text-xs ${isActive ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-500'}`}>
                         {isActive ? 'Faol' : 'Yakunlangan'}
                     </span>
                 );
@@ -286,7 +286,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                 </div>
 
                 {isGranting || showGrantForm ? (
-                    <div className="border p-4 rounded-md bg-gray-50">
+                    <div className="border p-4 rounded-md bg-muted/50">
                         <h3 className="font-medium mb-4">Yangi kurs ochish</h3>
                         <div className="grid grid-cols-1 gap-4 mb-4">
                             <div>
@@ -377,7 +377,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                         </div >
                         <div className="mb-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Boshlanish sanasi <span className="text-gray-400 font-normal text-xs">(ixtiyoriy)</span></label>
+                                <label className="block text-sm font-medium mb-1">Boshlanish sanasi <span className="text-muted-foreground font-normal text-xs">(ixtiyoriy)</span></label>
                                 <input
                                     type="date"
                                     className="w-full border rounded p-2"
@@ -408,7 +408,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                         </div>
                         <div className="grid grid-cols-1 gap-4 mb-4">
                             {/* is_free toggle */}
-                            <div className="flex items-center gap-3 p-3 rounded-md border bg-amber-50 border-amber-200">
+                            <div className="flex items-center gap-3 p-3 rounded-md border bg-amber-500/10 border-amber-500/30">
                                 <input
                                     id="is_free_toggle"
                                     type="checkbox"
@@ -420,15 +420,15 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                     Bepul kirish (is_free)
                                 </label>
                                 {grantForm.is_free && (
-                                    <span className="ml-auto text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">Bepul</span>
+                                    <span className="ml-auto text-xs bg-amber-500/15 text-amber-500 px-2 py-0.5 rounded-full font-medium">Bepul</span>
                                 )}
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Summa (UZS) <span className="text-gray-400 font-normal text-xs">(ixtiyoriy)</span></label>
+                                <label className="block text-sm font-medium mb-1">Summa (UZS) <span className="text-muted-foreground font-normal text-xs">(ixtiyoriy)</span></label>
                                 <input
                                     type="number"
                                     min="0"
-                                    className={`w-full border rounded p-2 ${grantForm.is_free ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
+                                    className={`w-full border rounded p-2 ${grantForm.is_free ? 'opacity-50 cursor-not-allowed bg-muted' : ''}`}
                                     placeholder="Masalan: 500000"
                                     value={grantForm.is_free ? '' : grantForm.amount}
                                     disabled={grantForm.is_free}
@@ -436,7 +436,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Chek (rasm) <span className="text-gray-400 font-normal text-xs">(ixtiyoriy)</span></label>
+                                <label className="block text-sm font-medium mb-1">Chek (rasm) <span className="text-muted-foreground font-normal text-xs">(ixtiyoriy)</span></label>
                                 <input
                                     ref={checkFileInputRef}
                                     type="file"
@@ -463,7 +463,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                         <img
                                             src={grantForm.check_url}
                                             alt="Chek"
-                                            className="w-full max-h-48 object-contain bg-gray-50"
+                                            className="w-full max-h-48 object-contain bg-muted/50"
                                         />
                                         <button
                                             type="button"
@@ -478,7 +478,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                         type="button"
                                         onClick={() => checkFileInputRef.current?.click()}
                                         disabled={isUploadingCheck}
-                                        className="w-full border-2 border-dashed border-gray-300 rounded p-4 text-center text-sm text-gray-500 hover:border-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="w-full border-2 border-dashed border-border rounded p-4 text-center text-sm text-muted-foreground hover:border-border hover:text-muted-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {isUploadingCheck ? (
                                             <span>Yuklanmoqda...</span>
@@ -523,7 +523,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                         onDelete={handleDeletePermission}
                                     />
                                     {permissions.length === 0 && !loading && (
-                                        <div className="text-center py-8 text-gray-500 text-sm">
+                                        <div className="text-center py-8 text-muted-foreground text-sm">
                                             Hozircha kurslar yo'q
                                         </div>
                                     )}
@@ -532,7 +532,7 @@ export function UserCoursesModal({ isOpen, onClose, user, allCourses, allTariffs
                                 {/* Pagination Controls */}
                                 {permissions.length > 0 && (
                                     <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                                        <div className="text-sm text-gray-600">
+                                        <div className="text-sm text-muted-foreground">
                                             Sahifa {currentPage} / {totalPages} (Jami: {total})
                                         </div>
                                         <div className="flex gap-2">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { PremiumPackage, PremiumSettings } from '@/types';
+import * as premiumModule from '@/services/premium.service';
 import { premiumService } from '@/services/premium.service';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,7 @@ import { emptyPremiumSettings, getPremiumPackageLabel } from '@/lib/premiumPacka
 export default function PremiumSettingsPage() {
     const [settings, setSettings] = useState<PremiumSettings[]>(emptyPremiumSettings());
     const [loading, setLoading] = useState(true);
+    const [legacy, setLegacy] = useState(false);
     const [savingPackage, setSavingPackage] = useState<PremiumPackage | null>(null);
 
     useEffect(() => {
@@ -24,6 +26,7 @@ export default function PremiumSettingsPage() {
             setLoading(true);
             const data = await premiumService.getSettings();
             setSettings(data);
+            setLegacy(premiumModule.lastPremiumResponseLegacy);
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Premium sozlamalarini yuklashda xatolik'));
         } finally {
@@ -85,6 +88,17 @@ export default function PremiumSettingsPage() {
                 Har paket alohida sotiladi. Narx so‘mda. 0 bo‘lsa, shu paketni sotib olib bo‘lmaydi.
                 Ishga tushirishdan oldin uchala paketga narx qo‘ying.
             </p>
+
+            {legacy && (
+                <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-500">
+                    <p className="font-medium">Backend hali paketlarni qo'llab-quvvatlamayapti</p>
+                    <p className="mt-1">
+                        Server <code>GET /web/premium/settings</code> ga bitta umumiy narx qaytaryapti (paketlarsiz).
+                        Har bir paket uchun alohida narx saqlanishi uchun backend uchta paket (<code>fundamental</code>,{' '}
+                        <code>preclinical</code>, <code>clinical</code>) massivini qaytarishi kerak.
+                    </p>
+                </div>
+            )}
 
             <div className="grid gap-4 md:grid-cols-1">
                 {settings.map((item) => (

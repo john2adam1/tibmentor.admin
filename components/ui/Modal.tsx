@@ -14,8 +14,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl'
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className={`bg-background rounded-lg border shadow-lg w-full mx-4 max-h-[90vh] overflow-y-auto ${maxWidth}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className={`bg-card rounded-2xl border shadow-2xl shadow-black/40 w-full mx-4 max-h-[90vh] overflow-y-auto ${maxWidth}`}>
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-xl font-semibold">{title}</h2>
           <button

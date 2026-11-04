@@ -111,14 +111,13 @@ export type BannerCreateBody = Omit<Banner, 'id' | 'created_at' | 'updated_at'>;
 export type BannerUpdateBody = Partial<BannerCreateBody>;
 
 // ─── SUBJECT ─────────────────────────────
-export type PremiumPackage = 'fundamental' | 'preclinical' | 'clinical';
-
 export interface Subject {
   id: ID;
   name: MultilangText;
   image_url: string; // Icon or image
   order_num: number;
-  package?: PremiumPackage | '';
+  premium_price?: number | null;
+  premium_duration_months?: number | null;
   created_at: DateString;
   updated_at: DateString;
 }
@@ -306,13 +305,6 @@ export interface TestImportResult {
   imported: number;
 }
 
-// ─── PREMIUM ─────────────────────────────
-export interface PremiumSettings {
-  package: PremiumPackage;
-  price: number;
-  duration_months: number;
-}
-
 // ─── USER (ADMIN VIEW) ───────────────────
 export interface User {
   id: ID;
@@ -330,6 +322,14 @@ export interface User {
   is_premium?: boolean;
   premium_until?: DateString | null;
   is_ustoz?: boolean;
+  packages?: UserPackage[];
+}
+
+export interface UserPackage {
+  subject_id: ID;
+  name: string;
+  is_active: boolean;
+  until: DateString | null;
 }
 
 export interface UserProfile extends User {

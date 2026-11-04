@@ -23,6 +23,13 @@ function formatDateTime(value?: string | null) {
     return date.toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+function formatDate(value?: string | null) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date).replace(/\//g, '.');
+}
+
 export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDetailsModalProps) {
     const [loading, setLoading] = useState(false);
     const [savingUstoz, setSavingUstoz] = useState(false);
@@ -117,6 +124,21 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Premium muddati:</span>
                                 <span className="text-foreground font-semibold">{user.is_premium ? formatDateTime(user.premium_until) : 'Yo‘q'}</span>
+                            </div>
+                            <div className="border-b pb-2 space-y-2">
+                                <span className="text-muted-foreground text-sm font-medium">Premium (fanlar bo'yicha):</span>
+                                {user.packages && user.packages.length > 0 ? (
+                                    user.packages.map((pkg) => (
+                                        <div key={pkg.subject_id} className="flex items-center justify-between text-sm">
+                                            <span className="text-foreground">{pkg.name}</span>
+                                            <span className={pkg.is_active ? 'font-semibold text-emerald-500' : 'text-muted-foreground'}>
+                                                {pkg.is_active ? `Faol · ${formatDate(pkg.until)} gacha` : 'Yo\'q'}
+                                            </span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">Ma'lumot yo'q</p>
+                                )}
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Ustoz:</span>

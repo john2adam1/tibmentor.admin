@@ -5,7 +5,6 @@ import { orderService, Order } from '@/services/order.service';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
-import { getPremiumPackageLabel } from '@/lib/premiumPackages';
 
 export default function OrderDetailsPage() {
     const { id } = useParams();
@@ -100,7 +99,7 @@ export default function OrderDetailsPage() {
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Turi</span>
                                     <span className="font-medium">
-                                        {order.package ? `Premium: ${getPremiumPackageLabel(order.package)}` : 'Premium'}
+                                        {order.subject_name ? `Premium: ${order.subject_name}` : 'Premium'}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">

@@ -2,10 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { PremiumPackage, Subject } from '@/types';
-import { Select } from '@/components/ui/Select';
+import { Subject } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import { getPremiumPackageLabel, SUBJECT_PACKAGE_OPTIONS } from '@/lib/premiumPackages';
 import { subjectService } from '@/services/subject.service';
 import { uploadService } from '@/services/upload.service';
 import { getMediaUrl } from '@/lib/mediaUtils';
@@ -36,7 +34,7 @@ export default function SubjectsPage() {
     image_url: '',
     order_num: 1,
     name: { uz: '', ru: '', en: '' },
-    package: '' as PremiumPackage | '',
+    premium_price: '' as string,
   });
 
   useEffect(() => {
@@ -84,7 +82,7 @@ export default function SubjectsPage() {
       image_url: '',
       order_num: subjects.length + 1,
       name: { uz: '', ru: '', en: '' },
-      package: '',
+      premium_price: '',
     });
     setIsModalOpen(true);
   };
@@ -95,7 +93,7 @@ export default function SubjectsPage() {
       image_url: subject.image_url,
       order_num: subject.order_num,
       name: subject.name,
-      package: subject.package || '',
+      premium_price: subject.premium_price ? String(subject.premium_price) : '',
     });
     setIsModalOpen(true);
   };
@@ -118,14 +116,21 @@ export default function SubjectsPage() {
     e.preventDefault();
 
     try {
+      const price = formData.premium_price.trim() === '' ? 0 : Number(formData.premium_price);
+      if (Number.isNaN(price) || price < 0) {
+        toast.error('Premium narxi 0 yoki musbat son bo\'lishi kerak');
+        return;
+      }
       const payload = {
-        ...formData,
-        package: formData.package || '',
+        image_url: formData.image_url,
+        order_num: formData.order_num,
+        name: formData.name,
+        premium_price: price,
       };
       if (editingSubject) {
         await subjectService.update(editingSubject.id, payload);
       } else {
-        await subjectService.create(payload);
+        await subjectService.create({ ...payload, premium_duration_months: 1 });
       }
       setIsModalOpen(false);
       loadSubjects();
@@ -190,10 +195,10 @@ export default function SubjectsPage() {
                         Tartib: {subject.order_num}
                       </CardDescription>
                       <div className="mt-2">
-                        {subject.package ? (
-                          <Badge variant="success">{getPremiumPackageLabel(subject.package)}</Badge>
+                        {subject.premium_price ? (
+                          <Badge variant="success">Premium: {subject.premium_price.toLocaleString('ru-RU')} so'm / oy</Badge>
                         ) : (
-                          <Badge variant="outline">Paketga kirmaydi</Badge>
+                          <Badge variant="outline">Premium narxi: —</Badge>
                         )}
                       </div>
                     </div>
@@ -274,11 +279,13 @@ export default function SubjectsPage() {
               </Button>
             </div>
           </div>
-          <Select
-            label="Premium paket"
-            options={SUBJECT_PACKAGE_OPTIONS}
-            value={formData.package}
-            onChange={(e) => setFormData({ ...formData, package: e.target.value as PremiumPackage | '' })}
+          <Input
+            label="Premium narxi (so'm / oy)"
+            type="number"
+            min={0}
+            placeholder="Masalan: 50000 (bo'sh yoki 0 — premiumsiz)"
+            value={formData.premium_price}
+            onChange={(e) => setFormData({ ...formData, premium_price: e.target.value })}
           />
           <Input
             label="Tartib raqami"

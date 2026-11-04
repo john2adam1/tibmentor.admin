@@ -69,7 +69,6 @@ const groups: { title?: string; items: MenuItem[] }[] = [
   {
     title: 'Savdo',
     items: [
-      { path: '/admin/premium', label: 'Premium', icon: 'star' },
       { path: '/admin/orders', label: 'Buyurtmalar', icon: 'cart' },
       { path: '/admin/promocodes', label: 'Promokodlar', icon: 'tag' },
     ],

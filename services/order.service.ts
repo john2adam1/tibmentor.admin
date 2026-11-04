@@ -12,7 +12,8 @@ export interface Order {
     tariff_id: string | null;
     tariff_name: string | null;
     order_type?: 'course' | 'premium';
-    package?: string | null;
+    subject_id?: string | null;
+    subject_name?: string | null;
     amount: number;
     discount_amount: number;
     promocode: string;

@@ -24,7 +24,6 @@ import { Separator } from '@/components/ui/separator';
 import { SearchFilters, FilterConfig } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
 import { toast } from 'sonner';
-import { getPremiumPackageLabel } from '@/lib/premiumPackages';
 import { remindSendNotification } from '@/lib/notifyReminder';
 
 export default function SubjectDetailPage() {
@@ -202,9 +201,9 @@ export default function SubjectDetailPage() {
     try {
       const submissionData: CourseUpdateBody = {
         ...formData,
-        price: (formData.is_public || formData.price.length === 0)
-          ? []
-          : [...formData.price].sort((a, b) => a.price - b.price),
+        // Kurs narxi formadan olib tashlandi (sotuv fan bo'yicha Premium orqali);
+        // mavjud narx opsiyalari o'zgarishsiz saqlanadi.
+        price: formData.is_public ? [] : [...formData.price].sort((a, b) => a.price - b.price),
       };
 
       if (editingCourse) {
@@ -256,10 +255,10 @@ export default function SubjectDetailPage() {
             {subject.name.uz || subject.name.ru || subject.name.en}
           </h1>
           <div className="mt-2">
-            {subject.package ? (
-              <Badge variant="success">{getPremiumPackageLabel(subject.package)}</Badge>
+            {subject.premium_price ? (
+              <Badge variant="success">Premium: {subject.premium_price.toLocaleString('ru-RU')} so'm / oy</Badge>
             ) : (
-              <Badge variant="outline">Paketga kirmaydi</Badge>
+              <Badge variant="outline">Premiumsiz</Badge>
             )}
           </div>
           <p className="text-muted-foreground mt-1">Ushbu fanga tegishli kurslarni boshqarish</p>
@@ -392,82 +391,6 @@ export default function SubjectDetailPage() {
             onChange={(description) => setFormData({ ...formData, description })}
             required
           />
-          {!formData.is_public && (
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-sm font-medium">Narx opsiyalari</label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setFormData({
-                      ...formData,
-                      price: sortPrices([...formData.price, {
-                        duration: tariffs[0]?.duration || 1,
-                        price: 0,
-                        tariff_id: tariffs[0]?.id
-                      }]),
-                    });
-                  }}
-                >
-                  + Opsiya qo'shish
-                </Button>
-              </div>
-              {formData.price.map((option, index) => (
-                <div key={index} className="flex gap-2 items-end mb-2">
-                  <div className="flex-1">
-                    <label className="text-xs text-muted-foreground">Tarif</label>
-                    <select
-                      className="w-full px-3 py-2 border rounded-md"
-                      value={option.tariff_id}
-                      onChange={(e) => {
-                        const selectedTariff = tariffs.find(t => t.id === e.target.value);
-                        if (selectedTariff) {
-                          const newPrice = [...formData.price];
-                          newPrice[index].duration = selectedTariff.duration;
-                          newPrice[index].tariff_id = selectedTariff.id;
-                          setFormData({ ...formData, price: newPrice });
-                        }
-                      }}
-                      required
-                    >
-                      {tariffs.map((tariff) => (
-                        <option key={tariff.id} value={tariff.id}>
-                          {tariff.name} ({tariff.duration} oy)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex-1">
-                    <label className="text-xs text-muted-foreground">Narx</label>
-                    <Input
-                      type="number"
-                      value={option.price}
-                      onChange={(e) => {
-                        const newPrice = [...formData.price];
-                        newPrice[index].price = parseInt(e.target.value) || 0;
-                        setFormData({ ...formData, price: sortPrices(newPrice) });
-                      }}
-                      placeholder="Narx"
-                      required
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => {
-                      const newPrice = formData.price.filter((_, i) => i !== index);
-                      setFormData({ ...formData, price: newPrice });
-                    }}
-                  >
-                    X
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
           <Select
             label="O'qituvchi"
             options={teacherOptions}
@@ -524,13 +447,6 @@ export default function SubjectDetailPage() {
             <Switch
               checked={formData.is_public}
               onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_public: checked }))}
-            />
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <label className="text-sm font-medium">Sotib olish mumkinmi</label>
-            <Switch
-              checked={formData.can_buy}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, can_buy: checked }))}
             />
           </div>
           <div className="flex gap-2 justify-end pt-4">

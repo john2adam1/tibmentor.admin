@@ -11,9 +11,10 @@ const RESOURCE_URL = 'banner';
 
 export const bannerService = {
     // Get all
-    getAll: async (page = 1, limit = 10, filters?: { title?: string }): Promise<PaginatedResponse<Banner>> => {
+    getAll: async (page = 1, limit = 10, filters?: { title?: string; is_active?: boolean }): Promise<PaginatedResponse<Banner>> => {
         const params: any = { page, limit };
         if (filters?.title) params.title = filters.title;
+        if (filters?.is_active !== undefined) params.is_active = String(filters.is_active);
 
         const response = await api.get<any>(RESOURCE_URL, { params });
         const raw = response.data;
@@ -31,8 +32,9 @@ export const bannerService = {
     },
 
     getById: async (id: string): Promise<Banner> => {
-        const response = await api.get<Banner>(`${RESOURCE_URL}/${id}`);
-        return response.data;
+        const response = await api.get<any>(`${RESOURCE_URL}/${id}`);
+        const raw = response.data;
+        return raw.banner || raw.data || raw;
     },
 
     create: async (data: BannerCreateBody): Promise<Banner> => {

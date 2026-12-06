@@ -1,41 +1,56 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Banner } from '@/types';
+import { useState, useEffect, useMemo } from 'react';
+import { Banner, BannerAppPage, Course, Subject } from '@/types';
 import { bannerService } from '@/services/banner.service';
-import { uploadService } from '@/services/upload.service';
+import { courseService } from '@/services/course.service';
+import { subjectService } from '@/services/subject.service';
 import { getMediaUrl } from '@/lib/mediaUtils';
+import { getMultilangValue } from '@/lib/utils/multilang';
+import { getApiErrorMessage } from '@/lib/notifyReminder';
 import { Table } from '@/components/ui/Table';
-import { Modal } from '@/components/ui/Modal';
-import { Input } from '@/components/ui/Input';
-import { MultilangInput } from '@/components/ui/MultilangInput';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { SearchFilters } from '@/components/ui/SearchFilters';
 import { Pagination } from '@/components/ui/Pagination';
+import { BannerPreview } from '@/components/banners/BannerPreview';
+import { BannerFormModal } from '@/components/banners/BannerFormModal';
 import { toast } from 'sonner';
-import { remindSendNotification } from '@/lib/notifyReminder';
+
+const PAGE_LABELS: Record<BannerAppPage, string> = {
+  home: 'Bosh sahifa',
+  my_courses: 'Kurslarim',
+  rating: 'Reyting',
+  subjects: 'Barcha fanlar',
+  free_courses: 'Bepul kurslar',
+  notifications: 'Bildirishnomalar',
+  profile: 'Profil',
+};
+
+function formatDateShort(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('uz-UZ');
+}
 
 export default function BannersPage() {
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const limit = 10;
 
-
-  // Using objects for multilingual support
-  const [formData, setFormData] = useState({
-    image_url: { uz: '', ru: '', en: '' },
-    link_url: '',
-    title: { uz: '', ru: '', en: '' },
-    description: { uz: '', ru: '', en: '' },
-    order_num: 1,
-  });
+  useEffect(() => {
+    loadReferenceData();
+  }, []);
 
   useEffect(() => {
     loadBanners();
@@ -45,23 +60,16 @@ export default function BannersPage() {
     setPage(1);
   }, [activeFilters]);
 
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const loadReferenceData = async () => {
     try {
-      setIsUploading(true);
-      const res = await uploadService.upload(file);
-      const url = res.url;
-      // Apply same URL to all language variants
-      setFormData(prev => ({ ...prev, image_url: { uz: url, ru: url, en: url } }));
-      toast.success('Rasm muvaffaqiyatli yuklandi');
+      const [coursesRes, subjectsRes] = await Promise.all([
+        courseService.getAllWithoutPagination(),
+        subjectService.getAll(1, 500),
+      ]);
+      setCourses(coursesRes.data || []);
+      setSubjects(subjectsRes.data || []);
     } catch (error) {
-      console.error('Upload failed:', error);
-      toast.error('Rasmni yuklashda xatolik');
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      console.error('Failed to load courses/subjects:', error);
     }
   };
 
@@ -73,96 +81,219 @@ export default function BannersPage() {
       setTotalItems(response.total);
     } catch (error) {
       console.error('Failed to load banners:', error);
+      toast.error(getApiErrorMessage(error, 'Bannerlarni yuklashda xatolik'));
     } finally {
       setLoading(false);
     }
   };
 
+  const courseNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    courses.forEach((c) => map.set(c.id, getMultilangValue(c.name) || 'Nomsiz kurs'));
+    return map;
+  }, [courses]);
+
+  const subjectNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    subjects.forEach((s) => map.set(s.id, getMultilangValue(s.name) || 'Nomsiz fan'));
+    return map;
+  }, [subjects]);
+
+  const renderTargetBadge = (banner: Banner) => {
+    const t = banner.target;
+    if (!t) {
+      if (banner.link_url) {
+        return (
+          <div className="space-y-1">
+            <Badge variant="outline">Havola</Badge>
+            <p className="text-xs text-muted-foreground max-w-[200px] truncate">{banner.link_url}</p>
+          </div>
+        );
+      }
+      return <span className="text-muted-foreground text-xs">—</span>;
+    }
+
+    switch (t.type) {
+      case 'course':
+        return (
+          <div className="space-y-1">
+            <Badge variant="default">Kurs</Badge>
+            <p className="text-xs text-muted-foreground max-w-[200px] truncate">
+              {courseNameMap.get(t.id) || t.id}
+            </p>
+          </div>
+        );
+      case 'lesson':
+        return (
+          <div className="space-y-1">
+            <Badge variant="secondary">Dars</Badge>
+            <p className="text-xs text-muted-foreground font-mono max-w-[160px] truncate">{t.id}</p>
+          </div>
+        );
+      case 'subject':
+        return (
+          <div className="space-y-1">
+            <Badge variant="secondary">Fan</Badge>
+            <p className="text-xs text-muted-foreground max-w-[200px] truncate">
+              {subjectNameMap.get(t.id) || t.id}
+            </p>
+          </div>
+        );
+      case 'page':
+        return (
+          <div className="space-y-1">
+            <Badge variant="outline">Sahifa</Badge>
+            <p className="text-xs text-muted-foreground">{PAGE_LABELS[t.page] || t.page}</p>
+          </div>
+        );
+      case 'premium':
+        return (
+          <div className="space-y-1">
+            <Badge variant="success">Premium</Badge>
+            <p className="text-xs text-muted-foreground max-w-[200px] truncate">
+              {t.id ? subjectNameMap.get(t.id) || t.id : "Umumiy ro'yxat"}
+            </p>
+          </div>
+        );
+      case 'url':
+        return (
+          <div className="space-y-1">
+            <Badge variant="outline">Havola</Badge>
+            <p className="text-xs text-muted-foreground max-w-[200px] truncate">{t.url}</p>
+          </div>
+        );
+      case 'none':
+        return <Badge variant="secondary">Bosilmaydigan</Badge>;
+      default:
+        return <span className="text-xs text-muted-foreground">—</span>;
+    }
+  };
+
   const handleCreate = () => {
     setEditingBanner(null);
-    setFormData({
-      image_url: { uz: '', ru: '', en: '' },
-      link_url: '',
-      title: { uz: '', ru: '', en: '' },
-      description: { uz: '', ru: '', en: '' },
-      order_num: banners.length + 1,
-    });
     setIsModalOpen(true);
   };
 
   const handleEdit = (banner: Banner) => {
     setEditingBanner(banner);
-    setFormData({
-      image_url: banner.image_url || { uz: '', ru: '', en: '' },
-      link_url: banner.link_url || '',
-      title: banner.title || { uz: '', ru: '', en: '' },
-      description: banner.description || { uz: '', ru: '', en: '' },
-      order_num: banner.order_num || 1,
-    });
     setIsModalOpen(true);
   };
 
   const handleDelete = async (banner: Banner) => {
-    if (!confirm('Ushbu bannerni o\'chirishni xohlaysizmi?')) {
+    if (!confirm("Ushbu bannerni o'chirishni xohlaysizmi?")) {
       return;
     }
 
     try {
       await bannerService.delete(banner.id);
+      toast.success("Banner o'chirildi");
       loadBanners();
     } catch (error) {
-      console.error('Failed to delete banner:', error);
-      alert('Bannerni o\'chirishda xatolik');
+      toast.error(getApiErrorMessage(error, "Bannerni o'chirishda xatolik"));
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const bannerData = {
-      image_url: formData.image_url,
-      link_url: formData.link_url,
-      title: formData.title,
-      description: formData.description,
-      order_num: Number(formData.order_num),
-    };
-
+  const handleToggleActive = async (banner: Banner, nextActive: boolean) => {
     try {
-      if (editingBanner) {
-        await bannerService.update(editingBanner.id, bannerData);
-      } else {
-        await bannerService.create(bannerData);
-      }
-      setIsModalOpen(false);
-      loadBanners();
-      remindSendNotification();
-    } catch (error: any) {
-      console.error('Failed to save banner:', error);
-      const errorMessage = error?.response?.data?.message || error?.message || 'Bannerni saqlashda xatolik';
-      alert(`Xatolik: ${errorMessage}`);
+      setTogglingId(banner.id);
+      await bannerService.update(banner.id, { is_active: nextActive });
+      setBanners((prev) =>
+        prev.map((b) => (b.id === banner.id ? { ...b, is_active: nextActive } : b))
+      );
+      toast.success(nextActive ? 'Banner faollashtirildi' : 'Banner nofaol qilindi');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Holatni yangilashda xatolik'));
+    } finally {
+      setTogglingId(null);
     }
   };
 
   const columns = [
     {
-      key: 'image_url',
-      header: 'Rasm',
-      render: (item: Banner) => (
-        <img src={getMediaUrl(item.image_url.uz || item.image_url.ru || item.image_url.en)} alt="Banner" className="w-20 h-12 object-cover" />
-      ),
+      key: 'preview',
+      header: "Ko'rinish",
+      render: (item: Banner) => {
+        if (item.background || item.artwork_url || item.label || item.cta_text) {
+          return (
+            <BannerPreview
+              label={item.label}
+              title={item.title}
+              ctaText={item.cta_text}
+              background={item.background}
+              artworkUrl={item.artwork_url}
+              targetType={item.target?.type}
+              compact
+            />
+          );
+        }
+        const legacyUrl = item.image_url?.uz || item.image_url?.ru || item.image_url?.en;
+        return legacyUrl ? (
+          <img
+            src={getMediaUrl(legacyUrl)}
+            alt="Banner"
+            className="w-36 h-16 object-cover rounded-lg border"
+          />
+        ) : (
+          <div className="w-36 h-16 rounded-lg border bg-muted/40 flex items-center justify-center text-xs text-muted-foreground">
+            Rasmsiz
+          </div>
+        );
+      },
     },
     {
       key: 'title',
-      header: 'Sarlavha',
-      render: (item: Banner) => item.title.uz || item.title.ru || item.title.en
+      header: 'Matnlar',
+      render: (item: Banner) => {
+        const labelText = getMultilangValue(item.label);
+        const titleText = getMultilangValue(item.title) || 'Nomsiz';
+        const ctaText = getMultilangValue(item.cta_text);
+        return (
+          <div className="max-w-[260px] space-y-0.5">
+            {labelText && (
+              <p className="text-[11px] font-medium text-primary truncate">{labelText}</p>
+            )}
+            <p className="font-medium text-sm line-clamp-2">{titleText}</p>
+            {ctaText && item.target?.type !== 'none' && (
+              <p className="text-xs text-muted-foreground">Tugma: {ctaText} →</p>
+            )}
+          </div>
+        );
+      },
     },
-    { key: 'link_url', header: 'Havola' },
-    { key: 'order_num', header: 'Tartib' },
     {
-      key: 'created_at',
-      header: 'Yaratilgan vaqti',
-      render: (item: Banner) => new Date(item.created_at).toLocaleDateString(),
+      key: 'target',
+      header: "Yo'nalish",
+      render: (item: Banner) => renderTargetBadge(item),
     },
+    {
+      key: 'status',
+      header: 'Holat va muddat',
+      render: (item: Banner) => {
+        const active = item.is_active ?? true;
+        return (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={active}
+                onCheckedChange={(checked) => handleToggleActive(item, checked)}
+                className={togglingId === item.id ? 'opacity-50 pointer-events-none' : ''}
+              />
+              <Badge variant={active ? 'success' : 'secondary'}>
+                {active ? 'Faol' : 'Nofaol'}
+              </Badge>
+            </div>
+            {(item.starts_at || item.ends_at) ? (
+              <p className="text-[11px] text-muted-foreground">
+                {formatDateShort(item.starts_at)} — {formatDateShort(item.ends_at)}
+              </p>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">Muddatsiz</p>
+            )}
+          </div>
+        );
+      },
+    },
+    { key: 'order_num', header: 'Tartib' },
     {
       key: 'actions',
       header: 'Amallar',
@@ -172,33 +303,47 @@ export default function BannersPage() {
             Tahrirlash
           </Button>
           <Button onClick={() => handleDelete(item)} variant="destructive" size="sm">
-            O'chirish
+            O&apos;chirish
           </Button>
         </div>
-      )
-    }
+      ),
+    },
   ];
 
-  if (loading) {
+  if (loading && banners.length === 0) {
     return <div className="text-center py-8">Yuklanmoqda...</div>;
   }
 
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Bannerlar</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Bannerlar</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Native matn, gradient fon, bezak va ilova ichidagi navigatsiya bilan boshqariladi.
+          </p>
+        </div>
         <Button onClick={handleCreate}>Banner yaratish</Button>
       </div>
 
       <SearchFilters
-        configs={[{ key: 'title', label: 'Sarlavha', type: 'text', placeholder: 'Sarlavha bo\'yicha qidirish...' }]}
+        configs={[
+          {
+            key: 'title',
+            label: 'Sarlavha',
+            type: 'text',
+            placeholder: "Sarlavha bo'yicha qidirish...",
+          },
+          {
+            key: 'is_active',
+            label: 'Faol',
+            type: 'boolean',
+          },
+        ]}
         onFilter={setActiveFilters}
       />
 
-      <Table
-        data={banners}
-        columns={columns}
-      />
+      <Table data={banners} columns={columns} />
 
       <Pagination
         currentPage={page}
@@ -207,77 +352,15 @@ export default function BannersPage() {
         onPageChange={setPage}
       />
 
-
-      <Modal
+      <BannerFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingBanner ? 'Bannerni tahrirlash' : 'Banner yaratish'}
-      >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <MultilangInput
-            label="Sarlavha"
-            value={formData.title}
-            onChange={(title) => setFormData({ ...formData, title })}
-            required
-          />
-          <MultilangInput
-            label="Tavsif"
-            value={formData.description}
-            onChange={(description) => setFormData({ ...formData, description })}
-            required
-          />
-          {/* Image Upload */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Rasm</label>
-            <div className="flex flex-col gap-3">
-              {(formData.image_url.uz || formData.image_url.ru || formData.image_url.en) && (
-                <div className="relative w-full h-40 rounded-md overflow-hidden border bg-muted/50">
-                  <img
-                    src={getMediaUrl(formData.image_url.uz || formData.image_url.ru || formData.image_url.en)}
-                    alt="Banner preview"
-                    className="w-full h-full object-cover"
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                </div>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageUpload}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-              >
-                {isUploading ? 'Yuklanmoqda...' : (formData.image_url.uz ? '📷 Rasmni almashtirish' : '📷 Rasm yuklash')}
-              </Button>
-            </div>
-          </div>
-          <Input
-            label="Havola URL"
-            value={formData.link_url}
-            onChange={(e) => setFormData({ ...formData, link_url: e.target.value })}
-          />
-          <Input
-            label="Tartib raqami"
-            type="number"
-            value={formData.order_num}
-            onChange={(e) => setFormData({ ...formData, order_num: parseInt(e.target.value) || 1 })}
-            required
-          />
-          <div className="flex gap-2 justify-end pt-4">
-            <Button type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>
-              Bekor qilish
-            </Button>
-            <Button type="submit">Saqlash</Button>
-          </div>
-        </form>
-      </Modal>
+        editingBanner={editingBanner}
+        defaultOrderNum={banners.length + 1}
+        courses={courses}
+        subjects={subjects}
+        onSaved={loadBanners}
+      />
     </div>
   );
 }
-

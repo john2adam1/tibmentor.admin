@@ -87,7 +87,7 @@ export default function UsersPage() {
       if (activeFilters.title === 'regular') backendFilters.is_ustoz = false;
       if (searchVal) {
         if (isPhone) {
-          backendFilters.phone_number = searchVal;
+          backendFilters.phone_number = searchVal.replace(/[\s\-()]/g, '');
         }
         delete backendFilters.search;
       }
@@ -182,10 +182,17 @@ export default function UsersPage() {
     {
       key: 'name',
       header: 'Ism',
-      render: (item: User) => item.name || `${item.first_name || ''} ${item.last_name || ''}`.trim() || 'Foydalanuvchi'
+      render: (item: User) => {
+        const fullName = item.name || `${item.first_name || ''} ${item.last_name || ''}`.trim();
+        return fullName || <span className="text-muted-foreground italic">Ism kiritilmagan</span>;
+      }
     },
     { key: 'phone_number', header: 'Telefon' },
-    { key: 'email', header: 'Email' },
+    {
+      key: 'email',
+      header: 'Email',
+      render: (item: User) => item.email || <span className="text-muted-foreground">—</span>,
+    },
     {
       key: 'last_seen_date',
       header: 'Ilovaga kirgan sanasi',

@@ -96,11 +96,42 @@ export type FAQCreateBody = Omit<FAQ, 'id' | 'created_at' | 'updated_at'>;
 export type FAQUpdateBody = Partial<FAQCreateBody>;
 
 // ─── BANNER ─────────────────────────────
+export type BannerBackground =
+  | { type: 'gradient'; colors: string[]; angle: number }
+  | { type: 'image'; image_url: string };
+
+export type BannerAppPage =
+  | 'home'
+  | 'my_courses'
+  | 'rating'
+  | 'subjects'
+  | 'free_courses'
+  | 'notifications'
+  | 'profile';
+
+export type BannerTarget =
+  | { type: 'course'; id: ID }
+  | { type: 'lesson'; id: ID }
+  | { type: 'subject'; id: ID }
+  | { type: 'page'; page: BannerAppPage }
+  | { type: 'premium'; id?: ID }
+  | { type: 'url'; url: string }
+  | { type: 'none' };
+
 export interface Banner {
   id: ID;
+  label?: MultilangText;
   title: MultilangText;
-  description: MultilangText;
-  image_url: MultilangText; // Image URL is now multilingual
+  cta_text?: MultilangText;
+  background?: BannerBackground;
+  artwork_url?: string;
+  target?: BannerTarget;
+  is_active?: boolean;
+  starts_at?: DateString | null;
+  ends_at?: DateString | null;
+  // Legacy fields retained for older mobile versions
+  description?: MultilangText;
+  image_url?: MultilangText;
   link_url?: string;
   order_num: number;
   created_at: DateString;
@@ -305,6 +336,12 @@ export interface TestImportResult {
   imported: number;
 }
 
+export type PremiumVisibilityReason =
+  | 'ok'
+  | 'foreign_ip'
+  | 'recent_foreign_login'
+  | 'insufficient_history';
+
 // ─── USER (ADMIN VIEW) ───────────────────
 export interface User {
   id: ID;
@@ -323,6 +360,11 @@ export interface User {
   premium_until?: DateString | null;
   is_ustoz?: boolean;
   packages?: UserPackage[];
+  last_country?: string | null;
+  country?: string | null;
+  recent_login_countries?: string[];
+  show_premium?: boolean;
+  premium_visibility_reason?: PremiumVisibilityReason | string;
 }
 
 export interface UserPackage {

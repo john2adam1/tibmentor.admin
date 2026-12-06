@@ -30,6 +30,21 @@ function formatDate(value?: string | null) {
     return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date).replace(/\//g, '.');
 }
 
+function formatVisibilityReason(reason?: string): string {
+    switch (reason) {
+        case 'ok':
+            return "O'zbekiston IP (ko'rsatiladi)";
+        case 'foreign_ip':
+            return "Hozirgi IP O'zbekistondan emas";
+        case 'recent_foreign_login':
+            return 'Oxirgi 3 ta kirish ichida chet el bor';
+        case 'insufficient_history':
+            return 'Kirishlar soni 3 tadan kam';
+        default:
+            return reason || '—';
+    }
+}
+
 export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDetailsModalProps) {
     const [loading, setLoading] = useState(false);
     const [savingUstoz, setSavingUstoz] = useState(false);
@@ -94,7 +109,9 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                                 {(user.name || user.first_name || 'U').charAt(0)}
                             </div>
                         )}
-                        <h3 className="text-xl font-bold text-foreground">{user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Nomsiz foydalanuvchi'}</h3>
+                        <h3 className="text-xl font-bold text-foreground">
+                            {user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Ism kiritilmagan'}
+                        </h3>
                         <div className="flex items-center gap-2 mt-2 mb-6">
                             {user.is_ustoz && <Badge variant="default">Ustoz</Badge>}
                             {user.is_premium && <Badge variant="success">Premium</Badge>}
@@ -103,11 +120,11 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                         <div className="w-full space-y-4">
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Telefon:</span>
-                                <span className="text-foreground font-semibold">{user.phone_number || '-'}</span>
+                                <span className="text-foreground font-semibold">{user.phone_number || '—'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Email:</span>
-                                <span className="text-foreground font-semibold">{user.email || '-'}</span>
+                                <span className="text-foreground font-semibold">{user.email || '—'}</span>
                             </div>
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Til:</span>
@@ -148,6 +165,40 @@ export function UserDetailsModal({ isOpen, onClose, userId, onUpdated }: UserDet
                                     className={savingUstoz ? 'opacity-50 pointer-events-none' : ''}
                                 />
                             </div>
+                            {(user.show_premium !== undefined ||
+                                user.country ||
+                                user.last_country ||
+                                (user.recent_login_countries && user.recent_login_countries.length > 0) ||
+                                user.premium_visibility_reason) && (
+                                <div className="border-b pb-3 space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-muted-foreground text-sm font-medium">Premium ko&apos;rinishi (GeoIP):</span>
+                                        {user.show_premium !== undefined && (
+                                            <Badge variant={user.show_premium ? 'success' : 'secondary'}>
+                                                {user.show_premium ? "Ko'rinadi" : 'Yashirilgan'}
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    {(user.country || user.last_country) && (
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-muted-foreground">Oxirgi IP davlati:</span>
+                                            <span className="font-mono font-semibold">{user.country || user.last_country}</span>
+                                        </div>
+                                    )}
+                                    {user.recent_login_countries && user.recent_login_countries.length > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-muted-foreground">Oxirgi kirishlar:</span>
+                                            <span className="font-mono">{user.recent_login_countries.join(', ')}</span>
+                                        </div>
+                                    )}
+                                    {user.premium_visibility_reason && (
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-muted-foreground">Sabab:</span>
+                                            <span>{formatVisibilityReason(user.premium_visibility_reason)}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                             <div className="flex items-center justify-between border-b pb-2">
                                 <span className="text-muted-foreground text-sm font-medium">Yaratilgan vaqti:</span>
                                 <span className="text-foreground font-semibold">{user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</span>
